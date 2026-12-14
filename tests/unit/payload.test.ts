@@ -38,7 +38,7 @@ describe('buildPayload', () => {
         replyTo: ['r1@x.com', 'r2@x.com'],
         subject: 'Full Mail',
         body: '<b>Hello</b>',
-        attachments: [{ filename: 'doc.pdf', content: 'JVBERi0=', contentType: 'application/pdf' }],
+        attachments: [{ filename: 'doc.pdf', content: 'aGVsbG8=', contentType: 'application/pdf' }],
         importance: 'High',
         sensitivity: 'Confidential',
       }),
@@ -55,7 +55,7 @@ describe('buildPayload', () => {
       replyTo: 'r1@x.com; r2@x.com',
       subject: 'Full Mail',
       html: '<b>Hello</b>',
-      attachments: [{ filename: 'doc.pdf', content: 'JVBERi0=', contentType: 'application/pdf' }],
+      attachments: [{ filename: 'doc.pdf', content: 'aGVsbG8=', contentType: 'application/pdf' }],
       importance: 'High',
       sensitivity: 'Confidential',
     })

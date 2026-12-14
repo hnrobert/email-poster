@@ -15,7 +15,7 @@ function parseTimestamp(raw: string): number {
 
 /**
  * Semantic validation for calendar events beyond the Zod schema:
- *  - ISO date/time parseability and `end > start`
+ *  - `start` and `end` are valid ISO date/times and `end` is after `start`
  *  - All-day duration >= 24 hours (Power Automate Create Event V4 requirement)
  *  - Attendee email format and total count cap
  *  - Recurrence consistency (`recurrenceEnd` XOR `numberOfOccurrences`,

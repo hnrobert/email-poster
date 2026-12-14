@@ -41,10 +41,10 @@ describe('EventPosterConfigSchema & EVENT_PRESETS', () => {
   it('merges custom fields over preset', () => {
     const cfg = makeConfig({
       preset: 'custom_event_example_full',
-      fields: { numberOfOccurrences: 'numberOfOccurences', subject: 'title' },
+      fields: { numberOfOccurrences: 'count', subject: 'title' },
     })
     const fm = resolveEventFieldMap(cfg)
-    expect(fm.numberOfOccurrences).toBe('numberOfOccurences')
+    expect(fm.numberOfOccurrences).toBe('count')
     expect(fm.subject).toBe('title')
     expect(fm.start).toBe('start')
   })

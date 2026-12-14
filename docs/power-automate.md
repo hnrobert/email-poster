@@ -40,29 +40,49 @@ npx email-poster detect-interface --input docs/schemas/custom-send-email-example
 
 ---
 
+## Quick-Start: Power Automate Designer Checklist
+
+Follow these universal steps for every Flow below:
+
+1. **Generate a shared webhook secret** (reuse across Flows or generate one per Flow):
+
+   ```bash
+   openssl rand -hex 24
+   ```
+
+2. **Create a blank Instant cloud flow** at [make.powerautomate.com](https://make.powerautomate.com):
+   - Click **Create** → **Instant cloud flow** → click **Skip** at the bottom so you land on an
+     empty canvas where you can pick the HTTP trigger manually.
+   - Rename the Flow at the top-left (e.g. `CustomSendEmailExampleFull` or `CustomEventExampleFull`).
+
+3. **Three Designer controls to always click before pasting expressions:**
+   - **Blue `fx` icon (Expression):** Never paste `triggerBody()?['...']` directly into a plain
+     input box — Power Automate will treat it as literal text. Click the blue **`fx`** icon next
+     to the field, paste the expression, and click **Add / Save**.
+   - **`</>` (Code View) on `Body`:** Click **`</>`** on the `Body` toolbar before inserting an
+     HTML expression; otherwise the rich-text editor escapes `<` and `>` into plain text.
+   - **`T` (Switch to input entire array):** Click the **`T`** icon at the top-right of
+     `Attachments`, `Categories`, and `Selected days of week` before inserting an expression;
+     otherwise the designer auto-wraps the action in an `Apply to each` loop.
+
+4. **Save to generate the Webhook URL:** Click **Save** at the top-right, then re-open the first
+   trigger card (`When a HTTP request is received`) to copy the generated **HTTP POST URL**.
+
+5. **Inspect failures in Run history:** If any test fails, open the Flow's **Run history**, click
+   the failed run to see exact action inputs/outputs, and check
+   [Section 4.5 Troubleshooting](#45-troubleshooting-quick-reference).
+
+---
+
 ## 1. CustomSendEmailExampleSimple — Minimal Send an email (V2)
 
 Best when you only need `{ email, subject, content }` with minimal Flow setup.
 
-### Step 1: Trigger — `When a HTTP request is received`
+### Step 1: Trigger — `When a HTTP request is received` (simple email schema)
 
 - **Who can trigger the flow:** `Anyone`
 - **Method:** `POST`
-- **Request Body JSON Schema** (copy from [`docs/schemas/custom-send-email-example-simple.schema.json`](./schemas/custom-send-email-example-simple.schema.json)):
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
-  "properties": {
-    "email": { "type": "string" },
-    "subject": { "type": "string" },
-    "content": { "type": "string" }
-  },
-  "required": ["email", "subject", "content"],
-  "additionalProperties": true
-}
-```
+- **Request Body JSON Schema:** copy the whole of [`docs/schemas/custom-send-email-example-simple.schema.json`](./schemas/custom-send-email-example-simple.schema.json) — three required fields: `email`, `subject`, `content`.
 
 ### Step 2: Auth guard + `Send an email (V2)` + `Response`
 
@@ -72,6 +92,7 @@ Best when you only need `{ email, subject, content }` with minimal Flow setup.
    - **Subject:** `triggerBody()?['subject']`
    - **Body** (**click `</>` Code View first**): `triggerBody()?['content']`
 3. Add **Request → Response** (`200`, `Content-Type: application/json`):
+
    ```json
    {
      "ok": true,
@@ -79,21 +100,22 @@ Best when you only need `{ email, subject, content }` with minimal Flow setup.
    }
    ```
 
-### Matching `.email-posterrc.json`
+### Matching config file: `.email-posterrc.json`
 
-```json
-{
-  "postUrl": "https://prod-00.westus.logic.azure.com:443/workflows/.../triggers/manual/paths/invoke?api-version=2016-06-01&sp=...&sig=...",
-  "preset": "custom_send_email_example_simple",
-  "headers": {
-    "Authorization": "Bearer YOUR_SECRET_TOKEN"
-  },
-  "timeoutMs": 15000,
-  "retry": {
-    "codes": [429, 500, 502, 503, 504],
-    "maxAttempts": 3
-  }
-}
+Copy [`docs/examples/.email-posterrc.json`](./examples/.email-posterrc.json), then fill in two
+values: `postUrl` (the Flow's **HTTP POST URL**) and the `Authorization` header
+(`Bearer <YOUR_SECRET>`). The file pins `preset` to `custom_send_email_example_simple`.
+
+### Verify with CLI (simple email)
+
+```bash
+npx email-poster send \
+  --preset custom_send_email_example_simple \
+  --url "<YOUR_FLOW_URL>" \
+  --header "Authorization: Bearer <YOUR_SECRET>" \
+  --to "you@example.com" \
+  --subject "Power Automate Simple Test" \
+  --body "<p>It <b>works</b>.</p>"
 ```
 
 ---
@@ -118,47 +140,28 @@ and is a strict superset of `email-poster`'s `smtogo` preset (`{ from, to, subje
    └── Failure → [Response 502: { ok: false, runId: ... }]  (Configure run after: has failed / timed out)
 ```
 
-### Step 1: Trigger — `When a HTTP request is received`
+### Step 1: Trigger — `When a HTTP request is received` (full email schema)
 
 - **Who can trigger the flow:** `Anyone`
 - **Method:** `POST`
-- **Request Body JSON Schema** (copy from [`docs/schemas/custom-send-email-example-full.schema.json`](./schemas/custom-send-email-example-full.schema.json)):
+- **Request Body JSON Schema:** copy the whole of [`docs/schemas/custom-send-email-example-full.schema.json`](./schemas/custom-send-email-example-full.schema.json). It declares `from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `html`, `text`, `importance`, `sensitivity`, and `attachments[]` (`filename`, `content`, optional `contentType` / `cid`); only `to` and `subject` are required.
 
-```json
-{
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
-  "properties": {
-    "from": { "type": "string" },
-    "to": { "type": "string" },
-    "cc": { "type": "string" },
-    "bcc": { "type": "string" },
-    "replyTo": { "type": "string" },
-    "subject": { "type": "string" },
-    "html": { "type": "string" },
-    "text": { "type": "string" },
-    "importance": { "type": "string" },
-    "sensitivity": { "type": "string" },
-    "attachments": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "filename": { "type": "string" },
-          "content": { "type": "string" },
-          "contentType": { "type": "string" },
-          "cid": { "type": "string" }
-        },
-        "required": ["filename", "content"]
-      }
-    }
-  },
-  "required": ["to", "subject"],
-  "additionalProperties": true
-}
-```
+### Step 2: Auth guard (`Condition`)
 
-### Step 2: Map attachments (`Data Operation → Select`, renamed `MapAttachments`)
+Add **Control → Condition** (rationale in [Section 4.1](#41-securing-an-anyone-http-webhook)):
+
+1. Left side — click **`fx`** and paste: `coalesce(triggerOutputs()?['headers']?['Authorization'], '')`
+2. Operator: **is equal to**; Right side (plain text): `Bearer <YOUR_SECRET>`
+3. Continue with Step 3 inside the **True** branch.
+4. In the **False** branch, add two actions:
+   - **Request → Response**: Status Code `401`, Headers `Content-Type: application/json`,
+     Body `{"ok":false,"error":"Unauthorized"}`
+   - **Control → Terminate**: Status `Succeeded`
+
+### Step 3: Map attachments (`Data Operation → Select`, renamed `MapAttachments`)
+
+Rename the action to `MapAttachments` first (click its title bar `…` → **Rename**) — later
+expressions reference this exact name.
 
 - **From:** `coalesce(triggerBody()?['attachments'], createArray())`
 - **Map (Key → Value expression):**
@@ -167,6 +170,7 @@ and is a strict superset of `email-poster`'s `smtogo` preset (`{ from, to, subje
 
 > **Alternative (preserve explicit `contentType`):** If you want Outlook to receive the exact
 > MIME type from `attachments[].contentType`, set `ContentBytes` to:
+>
 > ```text
 > json(concat('{"$content-type":"', coalesce(item()?['contentType'], 'application/octet-stream'), '","$content":"', coalesce(item()?['content'], item()?['ContentBytes']), '"}'))
 > ```
@@ -175,7 +179,7 @@ and is a strict superset of `email-poster`'s `smtogo` preset (`{ from, to, subje
 > `$content`/`$content-type` wrapper causes Power Automate to double-encode it, resulting in
 > corrupted/blank attachments. Always send pure base64 (no `data:*;base64,` prefix).
 
-### Step 3: `Office 365 Outlook → Send an email (V2)` (all 10 parameters)
+### Step 4: `Office 365 Outlook → Send an email (V2)` (all 10 parameters)
 
 Open all **Advanced parameters** and enter the following expressions:
 
@@ -193,14 +197,15 @@ Open all **Advanced parameters** and enter the following expressions:
 | **Attachments** | `if(equals(length(body('MapAttachments')), 0), null, body('MapAttachments'))` | Click **T** (array mode) first; `null` when empty avoids `"Attachment Name cannot be null or empty"` |
 
 > **Shared Mailbox variant:** If you send from an M365 Shared Mailbox rather than Send As,
-> swap Step 3 to **Send an email from a shared mailbox (V2)** (`SharedMailboxSendEmailV2`).
+> swap Step 4 to **Send an email from a shared mailbox (V2)** (`SharedMailboxSendEmailV2`).
 > Every expression above stays identical except **From (Send as)** becomes **Original Mailbox
 > Address** (`triggerBody()?['from']`, required).
 
-### Step 4: `Response` (200 OK + 502 error branch)
+### Step 5: `Response` (200 OK + 502 error branch)
 
 `Send an email (V2)` does not return a `messageId`. Echo the Flow run ID so `email-poster`
-parses a traceable ID instead of synthesizing a random one:
+parses a traceable ID instead of synthesizing a random one. Add **Request → Response** with
+Status Code `200`, Headers `Content-Type: application/json`, Body:
 
 ```json
 {
@@ -214,23 +219,38 @@ Add a parallel **Response** branch with **Settings → Configure run after → h
 out** returning status `502` (`{"ok":false,"runId":"@{workflow()?['run']?['name']}"}`) so
 `email-poster`'s exponential-backoff retry loop automatically retries transient Outlook errors.
 
-### Matching `.email-posterrc.json`
+> **How to add the parallel branch:** hover just below `Send an email (V2)` → click **+** →
+> **Add a parallel branch** → add **Request → Response** (Status `502`). Then open that
+> action's **`…` → Configure run after**, uncheck **is successful**, tick **has failed** and
+> **has timed out**.
 
-```json
-{
-  "postUrl": "https://prod-00.westus.logic.azure.com:443/workflows/.../triggers/manual/paths/invoke?api-version=2016-06-01&sp=...&sig=...",
-  "preset": "custom_send_email_example_full",
-  "fromAddress": "noreply@example.com",
-  "recipients": {
-    "serialize": "semicolon",
-    "maxLength": 50
-  },
-  "headers": {
-    "Authorization": "Bearer YOUR_SECRET_TOKEN"
-  },
-  "timeoutMs": 15000
-}
+### Matching config file: `.email-posterrc.full.json`
+
+Copy [`docs/examples/.email-posterrc.full.json`](./examples/.email-posterrc.full.json) and fill
+in `postUrl` and the `Authorization` header. It pins `preset` to
+`custom_send_email_example_full` and sets `recipients.serialize` to `semicolon`, so
+multi-recipient fields reach Outlook in the format it expects. The same connection settings can
+also come from `EMAIL_POSTER_POST_URL` / `EMAIL_POSTER_HEADERS` env vars instead of a file (full
+list: [install.md](../.agents/skills/email-poster/install.md)).
+
+### Verify with CLI (multi-recipient + CC + importance + attachment)
+
+```bash
+npx email-poster send \
+  --preset custom_send_email_example_full \
+  --serialize semicolon \
+  --url "<YOUR_FLOW_URL>" \
+  --header "Authorization: Bearer <YOUR_SECRET>" \
+  --to "alice@example.com" --to "bob@example.com" \
+  --cc "lead@example.com" \
+  --importance High \
+  --subject "Power Automate Full Email Test" \
+  --body "<h2>Success</h2><p>HTML body and attachment verified.</p>" \
+  --attach readme.md=./README.md
 ```
+
+Confirm the email arrives with rendered HTML and an intact `readme.md` attachment (which
+verifies `base64ToBinary(...)` is wired correctly).
 
 ---
 
@@ -239,62 +259,36 @@ out** returning status `502` (`{"ok":false,"runId":"@{workflow()?['run']?['name'
 Covers all **22 parameters** of Office 365 Outlook **Create event (V4)** (`V4CalendarPostItem`)
 plus an optional Microsoft Graph branch for Teams online meetings (`isOnlineMeeting`).
 
-### Flow architecture
+### Flow architecture (with the optional Teams branch)
 
 ```text
 [1. When a HTTP request is received]
    ↓
 [2. Condition: verify Authorization header]
+   ├── False → [Response 401] → [Terminate]
+   └── True  ↓
+[3. Get calendars (V2)] → [Filter array ("FilterDefaultCalendar"): isDefaultCalendar == true]
    ↓
-[3. Get calendars (V2)] → [4. Filter array ("FilterDefaultCalendar"): isDefaultCalendar == true]
-   ↓
-[5. Condition: equals(triggerBody()?['isOnlineMeeting'], true)]   (optional Teams branch)
-   ├── False → [Office 365 Outlook → Create event (V4)] → [Response 201]
-   └── True  → [Office 365 Outlook → Send an HTTP request (POST /v1.0/me/events)] → [Response 201]
-   (Both branches → parallel Configure run after failed/timed out → [Response 502])
+[4. Office 365 Outlook → Create event (V4)]
+   ├── Success → [Response 201: { ok: true, id, webLink, ... }]
+   └── Failure → [Response 502]  (Configure run after: has failed / timed out)
+
+Optional Step 6 — a Condition on isOnlineMeeting == true routes to
+[Office 365 Outlook → Send an HTTP request (POST /v1.0/me/events)] → [Response 201 with onlineMeetingUrl]
 ```
 
-### Step 1: Trigger — `When a HTTP request is received`
+### Step 1: Trigger — `When a HTTP request is received` (event schema)
 
-Paste [`docs/schemas/custom-event-example-full.schema.json`](./schemas/custom-event-example-full.schema.json)
-(or run `npx email-poster event --print-schema`):
+- **Who can trigger the flow:** `Anyone`
+- **Method:** `POST`
+- **Request Body JSON Schema:** copy the whole of [`docs/schemas/custom-event-example-full.schema.json`](./schemas/custom-event-example-full.schema.json), or print it with `npx email-poster event --print-schema`. Only `subject`, `start`, and `end` are required; every other Create event (V4) field is optional.
 
-```json
-{
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
-  "properties": {
-    "calendarId": { "type": "string" },
-    "subject": { "type": "string" },
-    "start": { "type": "string" },
-    "end": { "type": "string" },
-    "timeZone": { "type": "string" },
-    "body": { "type": "string" },
-    "location": { "type": "string" },
-    "requiredAttendees": { "type": "string" },
-    "optionalAttendees": { "type": "string" },
-    "resourceAttendees": { "type": "string" },
-    "responseRequested": { "type": "boolean" },
-    "isAllDay": { "type": "boolean" },
-    "showAs": { "type": "string" },
-    "importance": { "type": "string" },
-    "sensitivity": { "type": "string" },
-    "categories": { "type": "array", "items": { "type": "string" } },
-    "isReminderOn": { "type": "boolean" },
-    "reminderMinutesBeforeStart": { "type": "integer" },
-    "recurrence": { "type": "string" },
-    "recurrenceEnd": { "type": "string" },
-    "numberOfOccurrences": { "type": "integer" },
-    "selectedDaysOfWeek": { "type": "array", "items": { "type": "string" } },
-    "isOnlineMeeting": { "type": "boolean" },
-    "onlineMeetingProvider": { "type": "string" }
-  },
-  "required": ["subject", "start", "end"],
-  "additionalProperties": true
-}
-```
+### Step 2: Auth guard (`Condition`, same as the email Flow)
 
-### Step 2: Resolve default calendar (`Get calendars (V2)` + `Filter array`)
+Identical to [Step 2 of Section 2](#step-2-auth-guard-condition). Put every following action
+inside the **True** branch.
+
+### Step 3: Resolve default calendar (`Get calendars (V2)` + `Filter array`)
 
 1. Add **Office 365 Outlook → Get calendars (V2)**.
 2. Add **Data Operation → Filter array**, rename to **`FilterDefaultCalendar`**:
@@ -304,7 +298,7 @@ Paste [`docs/schemas/custom-event-example-full.schema.json`](./schemas/custom-ev
 > If you only ever write to your primary calendar, you may skip this step and pick `Calendar`
 > directly from the `Calendar id` dropdown.
 
-### Step 3: `Office 365 Outlook → Create event (V4)` (all 22 parameters)
+### Step 4: `Office 365 Outlook → Create event (V4)` (all 22 parameters)
 
 | Parameter | Expression | Allowed values / notes |
 | --- | --- | --- |
@@ -331,7 +325,9 @@ Paste [`docs/schemas/custom-event-example-full.schema.json`](./schemas/custom-ev
 | **Sensitivity** | `toLower(coalesce(triggerBody()?['sensitivity'], 'normal'))` | `normal` \| `personal` \| `private` \| `confidential` |
 | **Categories** | `if(empty(triggerBody()?['categories']), null, triggerBody()?['categories'])` | Click **T** (array mode) |
 
-### Step 4: `Response` (HTTP `201`)
+### Step 5: `Response` (HTTP `201`)
+
+Add **Request → Response** with Status Code `201` and Headers `Content-Type: application/json`:
 
 ```json
 {
@@ -345,7 +341,10 @@ Paste [`docs/schemas/custom-event-example-full.schema.json`](./schemas/custom-ev
 }
 ```
 
-### Optional Step 3b: Teams online meetings via `Office 365 Outlook → Send an HTTP request`
+Add a parallel `Response` (`502`) with **Configure run after → has failed / has timed out**
+exactly like the email Flow, so `EventPoster` retries transient failures.
+
+### Optional Step 6: Teams online meetings via `Office 365 Outlook → Send an HTTP request`
 
 `Create event (V4)` does not expose `isOnlineMeeting`. When `triggerBody()?['isOnlineMeeting']`
 is `true`, branch to **Office 365 Outlook → Send an HTTP request** (part of the same standard
@@ -406,19 +405,33 @@ In the Graph branch's **Response (`201`)**, include `onlineMeetingUrl`:
 `EventPoster` automatically parses `id`, `webLink`, `iCalUId`, `seriesMasterId`, and
 `onlineMeetingUrl` (or `onlineMeeting.joinUrl`) into `CreateEventResult`.
 
-### Matching event config file (`event.config.json`)
+### Matching config file: `event-poster.config.json`
 
-```json
-{
-  "postUrl": "https://prod-00.westus.logic.azure.com:443/workflows/.../triggers/manual/paths/invoke?api-version=2016-06-01&sp=...&sig=...",
-  "preset": "custom_event_example_full",
-  "timeZone": "UTC",
-  "headers": {
-    "Authorization": "Bearer YOUR_SECRET_TOKEN"
-  },
-  "timeoutMs": 15000
-}
+Copy [`docs/examples/event-poster.config.json`](./examples/event-poster.config.json) and fill
+in `postUrl` and the `Authorization` header. It pins `preset` to `custom_event_example_full`,
+defaults `timeZone` to `UTC`, and serializes attendees with `semicolon`. The same connection
+settings can also come from `EMAIL_POSTER_EVENT_POST_URL` / `EMAIL_POSTER_EVENT_HEADERS` env
+vars instead of a file.
+
+### Verify with CLI (event)
+
+```bash
+npx email-poster event \
+  --preset custom_event_example_full \
+  --url "<YOUR_EVENT_FLOW_URL>" \
+  --header "Authorization: Bearer <YOUR_SECRET>" \
+  --subject "Power Automate Event Test" \
+  --start "2026-12-21T14:00:00+08:00" \
+  --end "2026-12-21T15:00:00+08:00" \
+  --location "Room 302" \
+  --required "attendee@example.com" \
+  --reminder 15 \
+  --category "Test" \
+  --body "<p>Created via <b>email-poster</b>.</p>"
 ```
+
+On success the CLI prints `eventId` and `webLink` so you can open the created event directly
+in Outlook Web.
 
 ---
 
@@ -475,6 +488,7 @@ a SAS `sig` query parameter) can invoke it. Always layer a shared secret header:
 or 3-letter abbreviations (`CST`, `PST`, `GMT`). Two reliable approaches:
 
 1. **Recommended (offset in `start`/`end` + `timeZone: "UTC"`):**
+
    ```json
    {
      "start": "2026-12-21T14:00:00+08:00",
@@ -482,6 +496,7 @@ or 3-letter abbreviations (`CST`, `PST`, `GMT`). Two reliable approaches:
      "timeZone": "UTC"
    }
    ```
+
    Outlook converts the offset cleanly for every attendee's local calendar.
 2. **Explicit Outlook Windows display string (no `Z` or offset in `start`/`end`):**
    Select the desired zone manually in the `Create event (V4)` dropdown, then open `... → Peek
