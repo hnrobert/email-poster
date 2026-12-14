@@ -76,19 +76,36 @@ export const GROUPS: { title: string; fields: FieldDef[] }[] = [
       { key: 'attachments', label: 'Attachments', placeholder: 'attachments' },
       { key: 'headers', label: 'Headers', placeholder: 'headers' },
       { key: 'tagName', label: 'Tag name', placeholder: 'tagName' },
+      { key: 'importance', label: 'Importance', placeholder: 'importance' },
+      { key: 'sensitivity', label: 'Sensitivity', placeholder: 'sensitivity' },
     ],
   },
 ]
 
-/** Preset quick-load buttons (SMToGo / Resend-like / Custom Example / Blank). */
+/** Preset quick-load buttons (SMToGo / Resend-like / CustomSendEmailExampleSimple / CustomSendEmailExampleFull / Blank). */
 export const PRESET_BUTTONS: { key: PresetName; label: string; desc: string }[] = [
   { key: 'smtogo', label: 'SMToGo', desc: '{ from, to, subject, html }' },
   { key: 'generic', label: 'Resend-like', desc: '{ from, to, subject, html, text }' },
-  { key: 'custom_example', label: 'Custom Example', desc: '{ email, subject, content }' },
+  {
+    key: 'custom_send_email_example_simple',
+    label: 'CustomSendEmailExampleSimple',
+    desc: '{ email, subject, content }',
+  },
+  {
+    key: 'custom_send_email_example_full',
+    label: 'CustomSendEmailExampleFull',
+    desc: '{ from, to, cc, bcc, replyTo, subject, html, text, attachments, importance, sensitivity }',
+  },
   { key: 'none', label: 'Blank', desc: 'empty — map every key yourself' },
 ]
 
-const PRESET_ORDER: PresetName[] = ['smtogo', 'generic', 'custom_example', 'none']
+const PRESET_ORDER: PresetName[] = [
+  'smtogo',
+  'generic',
+  'custom_send_email_example_simple',
+  'custom_send_email_example_full',
+  'none',
+]
 
 /** Default browser download (Blob + anchor click). Lazily touches `document`. */
 function defaultDownloadJson(filename: string, data: unknown): void {
@@ -233,6 +250,8 @@ export function useMailInterfaceEditor(
           tagName: 'welcome',
           headers: { 'X-Demo': 'true' },
           attachments: [{ filename: 'invite.pdf', content: '<base64>' }],
+          importance: 'Normal',
+          sensitivity: 'Normal',
         },
         cfg,
       )

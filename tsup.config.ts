@@ -9,6 +9,7 @@ export default defineConfig([
       // Importing `EmailPoster`/transport from the root pulls node:net/crypto/fs;
       // this entry excludes them so it bundles for the client without polyfills.
       pure: 'src/pure.ts',
+      event: 'src/event/index.ts',
       template: 'src/template/index.ts',
       'adapters/nuxt': 'adapters/nuxt.ts',
       'adapters/nestjs': 'adapters/nestjs.ts',

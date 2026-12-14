@@ -4,7 +4,7 @@ import type { SendMailInput } from './input'
 import { normalizeRecipients } from './input'
 import { EmailPosterError, ErrorCode } from './errors'
 
-type RecipientMode = 'comma' | 'array'
+type RecipientMode = 'comma' | 'semicolon' | 'array'
 
 function serializeRecipients(
   v: string | string[] | undefined,
@@ -12,7 +12,8 @@ function serializeRecipients(
 ): string | string[] | undefined {
   const arr = normalizeRecipients(v)
   if (arr.length === 0) return undefined
-  return mode === 'comma' ? arr.join(', ') : arr
+  if (mode === 'array') return arr
+  return arr.join(mode === 'semicolon' ? '; ' : ', ')
 }
 
 /**
@@ -40,11 +41,13 @@ export function buildPayload(
   placeRecipients(fm.to, serializeRecipients(input.to, mode))
   placeRecipients(fm.cc, serializeRecipients(input.cc, mode))
   placeRecipients(fm.bcc, serializeRecipients(input.bcc, mode))
+  placeRecipients(fm.replyTo, serializeRecipients(input.replyTo, mode))
 
-  if (fm.replyTo && input.replyTo) payload[fm.replyTo] = input.replyTo
   if (fm.subject) payload[fm.subject] = input.subject
   if (fm.tagName && input.tagName) payload[fm.tagName] = input.tagName
   if (fm.headers && input.headers) payload[fm.headers] = input.headers
+  if (fm.importance && input.importance) payload[fm.importance] = input.importance
+  if (fm.sensitivity && input.sensitivity) payload[fm.sensitivity] = input.sensitivity
 
   // Body resolution.
   if (fm.body) {

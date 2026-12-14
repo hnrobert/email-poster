@@ -18,7 +18,7 @@
  * Pass `false` to disable persistence entirely (e.g. in-memory for tests).
  *
  * The package ships `DEFAULT_SCHEMAS` (the built-in presets, relabeled:
- * SMToGo / Resend-like / Custom Example / Blank). Importing them is **opt-in**:
+ * SMToGo / Resend-like / CustomSendEmailExampleSimple / CustomSendEmailExampleFull / Blank). Importing them is **opt-in**:
  * the store never auto-injects defaults. A consumer that wants them as the
  * starting baseline passes `defaults: DEFAULT_SCHEMAS`; one that wants to
  * start empty (or supply its own) does not.
@@ -46,7 +46,28 @@ export interface PostSchema {
 export const DEFAULT_SCHEMAS: PostSchema[] = [
   { id: 'smtogo', name: 'SMToGo', fields: { from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html' } },
   { id: 'generic', name: 'Resend-like', fields: { from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', bodyText: 'text' } },
-  { id: 'custom_example', name: 'Custom Example', fields: { to: 'email', subject: 'subject', body: 'content' } },
+  {
+    id: 'custom_send_email_example_simple',
+    name: 'CustomSendEmailExampleSimple',
+    fields: { to: 'email', subject: 'subject', body: 'content' },
+  },
+  {
+    id: 'custom_send_email_example_full',
+    name: 'CustomSendEmailExampleFull',
+    fields: {
+      from: 'from',
+      to: 'to',
+      cc: 'cc',
+      bcc: 'bcc',
+      replyTo: 'replyTo',
+      subject: 'subject',
+      bodyHtml: 'html',
+      bodyText: 'text',
+      attachments: 'attachments',
+      importance: 'importance',
+      sensitivity: 'sensitivity',
+    },
+  },
   { id: 'blank', name: 'Blank', fields: {} },
 ]
 

@@ -20,12 +20,53 @@ describe('buildPayload', () => {
     expect(out).toEqual({ from: 'from@x.com', to: 'a@b.c', subject: 'Hi', html: '<b>x</b>' })
   })
 
-  it('custom_example preset → {email,subject,content}', () => {
+  it('custom_send_email_example_simple preset → {email,subject,content}', () => {
     const out = buildPayload(
       makeInput({ to: 'a@b.c', subject: 'Hi', body: 'b' }),
-      makeConfig({ preset: 'custom_example' }),
+      makeConfig({ preset: 'custom_send_email_example_simple' }),
     )
     expect(out).toEqual({ email: 'a@b.c', subject: 'Hi', content: 'b' })
+  })
+
+  it('custom_send_email_example_full preset maps all Send Email (V2) fields', () => {
+    const out = buildPayload(
+      makeInput({
+        from: 'sender@x.com',
+        to: ['a@b.c', 'd@e.f'],
+        cc: ['cc1@x.com', 'cc2@x.com'],
+        bcc: 'bcc@x.com',
+        replyTo: ['r1@x.com', 'r2@x.com'],
+        subject: 'Full Mail',
+        body: '<b>Hello</b>',
+        attachments: [{ filename: 'doc.pdf', content: 'JVBERi0=', contentType: 'application/pdf' }],
+        importance: 'High',
+        sensitivity: 'Confidential',
+      }),
+      makeConfig({
+        preset: 'custom_send_email_example_full',
+        recipients: { serialize: 'semicolon', maxLength: 50 },
+      }),
+    )
+    expect(out).toEqual({
+      from: 'sender@x.com',
+      to: 'a@b.c; d@e.f',
+      cc: 'cc1@x.com; cc2@x.com',
+      bcc: 'bcc@x.com',
+      replyTo: 'r1@x.com; r2@x.com',
+      subject: 'Full Mail',
+      html: '<b>Hello</b>',
+      attachments: [{ filename: 'doc.pdf', content: 'JVBERi0=', contentType: 'application/pdf' }],
+      importance: 'High',
+      sensitivity: 'Confidential',
+    })
+  })
+
+  it('custom_send_email_example_full supports text body type too', () => {
+    const out = buildPayload(
+      makeInput({ to: 'a@b.c', subject: 'Plain', body: 'hello', type: 'text' }),
+      makeConfig({ preset: 'custom_send_email_example_full' }),
+    )
+    expect(out).toEqual({ to: 'a@b.c', subject: 'Plain', text: 'hello' })
   })
 
   it('generic preset emits html by default', () => {
@@ -80,6 +121,14 @@ describe('buildPayload', () => {
     expect(out.to).toBe('a@b.c, d@e.f')
   })
 
+  it('multi-recipient semicolon serialization', () => {
+    const out = buildPayload(
+      makeInput({ to: ['a@b.c', 'd@e.f'] }),
+      makeConfig({ preset: 'smtogo', recipients: { serialize: 'semicolon', maxLength: 50 } }),
+    )
+    expect(out.to).toBe('a@b.c; d@e.f')
+  })
+
   it('multi-recipient array serialization', () => {
     const out = buildPayload(
       makeInput({ to: ['a@b.c', 'd@e.f'] }),
@@ -91,7 +140,7 @@ describe('buildPayload', () => {
   it('custom fields override preset keys', () => {
     const out = buildPayload(
       makeInput({ to: 'a@b.c', subject: 's', body: 'b' }),
-      makeConfig({ preset: 'custom_example', fields: { to: 'recipient' } }),
+      makeConfig({ preset: 'custom_send_email_example_simple', fields: { to: 'recipient' } }),
     )
     expect(out.recipient).toBe('a@b.c')
     expect(out.email).toBeUndefined()

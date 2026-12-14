@@ -13,13 +13,14 @@ export function validateInput(input: SendMailInput, config: EmailPosterConfig): 
   const to = normalizeRecipients(input.to)
   const cc = normalizeRecipients(input.cc)
   const bcc = normalizeRecipients(input.bcc)
+  const replyTo = normalizeRecipients(input.replyTo)
   const all = [...to, ...cc, ...bcc]
 
   if (to.length === 0) errors.push('at least one recipient (to) is required')
   if (all.length > config.recipients.maxLength) {
     errors.push(`too many recipients (${all.length} > max ${config.recipients.maxLength})`)
   }
-  for (const addr of all) {
+  for (const addr of [...all, ...replyTo]) {
     if (!EMAIL_RE.test(addr)) errors.push(`invalid recipient email: ${addr}`)
     const maxAddr = config.limits.maxLenRecipientEmail
     if (maxAddr !== undefined && addr.length > maxAddr) {

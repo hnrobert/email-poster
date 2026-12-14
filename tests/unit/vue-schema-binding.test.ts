@@ -27,8 +27,10 @@ describe('useSchemaEditorBinding', () => {
   it('derives activeSchemaId from the current field map', () => {
     const { b } = setup({ ...PRESETS.smtogo })
     expect(b.activeSchemaId.value).toBe('smtogo')
-    const { b: b2 } = setup({ ...PRESETS.custom_example })
-    expect(b2.activeSchemaId.value).toBe('custom_example')
+    const { b: b2 } = setup({ ...PRESETS.custom_send_email_example_simple })
+    expect(b2.activeSchemaId.value).toBe('custom_send_email_example_simple')
+    const { b: b3 } = setup({ ...PRESETS.custom_send_email_example_full })
+    expect(b3.activeSchemaId.value).toBe('custom_send_email_example_full')
   })
 
   it('activeSchemaId is null when the map matches no schema', () => {
@@ -38,21 +40,21 @@ describe('useSchemaEditorBinding', () => {
 
   it('selectSchema loads a schema and propagates to the parent (v-model)', async () => {
     const { modelValue, b } = setup({ ...PRESETS.smtogo })
-    await b.selectSchema('custom_example')
-    expect(modelValue.value).toEqual({ ...PRESETS.custom_example })
-    expect(b.activeSchemaId.value).toBe('custom_example')
+    await b.selectSchema('custom_send_email_example_simple')
+    expect(modelValue.value).toEqual({ ...PRESETS.custom_send_email_example_simple })
+    expect(b.activeSchemaId.value).toBe('custom_send_email_example_simple')
   })
 
   it('loading a schema does NOT clobber the previously-active one (regression)', async () => {
     // The auto write-back ("modify") must be suppressed during a load, else the
     // schema being left gets overwritten by the one being entered.
     const { b } = setup({ ...PRESETS.smtogo })
-    await b.selectSchema('custom_example')
+    await b.selectSchema('custom_send_email_example_simple')
     // smtogo in the library is untouched
     const smtogo = b.schemas.value.find((t) => t.id === 'smtogo')!
     expect(smtogo.fields).toEqual({ ...PRESETS.smtogo })
-    const custom = b.schemas.value.find((t) => t.id === 'custom_example')!
-    expect(custom.fields).toEqual({ ...PRESETS.custom_example })
+    const custom = b.schemas.value.find((t) => t.id === 'custom_send_email_example_simple')!
+    expect(custom.fields).toEqual({ ...PRESETS.custom_send_email_example_simple })
   })
 
   it('editing the active schema writes back to it (modify)', async () => {
@@ -95,8 +97,8 @@ describe('useSchemaEditorBinding', () => {
   it('addSchema saves the current field map as a new schema and enters rename', () => {
     const { b } = setup({ to: 'recipient', subject: 'title', body: 'message' })
     b.addSchema()
-    expect(b.schemas.value).toHaveLength(5)
-    const added = b.schemas.value[4]!
+    expect(b.schemas.value).toHaveLength(6)
+    const added = b.schemas.value[5]!
     expect(added.fields).toEqual({ to: 'recipient', subject: 'title', body: 'message' })
     expect(b.editingId.value).toBe(added.id)
     expect(b.draftName.value).toBe('New schema')

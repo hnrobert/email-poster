@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CustomSendEmailExampleSimple",
+  "description": "Power Automate HTTP POST Trigger JSON Schema for minimal Send an email (V2) relay (matches email-poster preset: custom_send_email_example_simple).",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Recipient email address(es). Separate multiple recipients with ';' or ',' (Flow replaces ',' with ';')."
+    },
+    "subject": {
+      "type": "string",
+      "description": "Email subject line."
+    },
+    "content": {
+      "type": "string",
+      "description": "Email body content (HTML or plain text)."
+    }
+  },
+  "required": ["email", "subject", "content"],
+  "additionalProperties": true
+}

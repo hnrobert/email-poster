@@ -54,7 +54,7 @@ export const InterfaceDefSchema = z.object({
   fields: FieldMapSchema,
   fromAddress: z.string().optional(),
   extra: z.record(z.string(), z.unknown()).optional(),
-  recipients: z.object({ serialize: z.enum(['comma', 'array']) }).optional(),
+  recipients: z.object({ serialize: z.enum(['comma', 'semicolon', 'array']) }).optional(),
 })
 export type InterfaceDef = z.infer<typeof InterfaceDefSchema>
 export type InterfaceDefInput = z.input<typeof InterfaceDefSchema>
@@ -79,6 +79,8 @@ const CANDIDATES = {
   attachments: ['attachments', 'files', 'attachment', 'attachmentFiles'],
   headers: ['headers', 'emailHeaders', 'extraHeaders'],
   tagName: ['tagName', 'tag_name', 'tag', 'category', 'labels'],
+  importance: ['importance', 'priority'],
+  sensitivity: ['sensitivity', 'sensitivityLabel', 'sensitivity_label'],
 } as const satisfies Record<keyof FieldMap, readonly string[]>
 
 /** True when the input looks like a standard JSON Schema (draft-04 .. 2020-12). */
@@ -124,7 +126,7 @@ export type ImportedInterface = {
   fields: FieldMap
   fromAddress?: string
   extra?: Record<string, unknown>
-  recipients?: { serialize: 'comma' | 'array' }
+  recipients?: { serialize: 'comma' | 'semicolon' | 'array' }
 }
 
 /**
@@ -191,6 +193,8 @@ export function detectInterface(sample: unknown, opts: DetectOptions = {}): Inte
   const attachments = pick(CANDIDATES.attachments)
   const headers = pick(CANDIDATES.headers)
   const tagName = pick(CANDIDATES.tagName)
+  const importance = pick(CANDIDATES.importance)
+  const sensitivity = pick(CANDIDATES.sensitivity)
 
   // Body XOR: prefer split (html+text) when both present; else whichever split
   // key is alone; else a single `body` key. Never set body AND bodyHtml/bodyText.
@@ -218,6 +222,8 @@ export function detectInterface(sample: unknown, opts: DetectOptions = {}): Inte
     ...(attachments ? { attachments } : {}),
     ...(headers ? { headers } : {}),
     ...(tagName ? { tagName } : {}),
+    ...(importance ? { importance } : {}),
+    ...(sensitivity ? { sensitivity } : {}),
     ...bodyFields,
   }
 
@@ -262,6 +268,8 @@ export function exportPayloadSchema(
   add(fm.attachments, { type: 'array', items: { type: 'object' } })
   add(fm.headers, { type: 'object' })
   add(fm.tagName, { type: 'string' })
+  add(fm.importance, { type: 'string' })
+  add(fm.sensitivity, { type: 'string' })
 
   return {
     $schema: 'http://json-schema.org/draft-07/schema#',

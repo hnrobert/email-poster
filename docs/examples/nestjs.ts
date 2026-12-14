@@ -12,7 +12,7 @@ import type { SendResult } from 'email-poster'
 @Module({
   providers: emailPosterProviders({
     postUrl: process.env.MAIL_WEBHOOK_URL!,
-    preset: 'custom_example',
+    preset: 'custom_send_email_example_simple',
     headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
   }),
   exports: [EmailPosterService],

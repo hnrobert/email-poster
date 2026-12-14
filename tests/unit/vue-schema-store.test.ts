@@ -26,11 +26,12 @@ function memoryStorage(initial?: PostSchema[]): SchemaStorage & { items: PostSch
 }
 
 describe('useSchemaStore', () => {
-  it('ships four default schemas with stable ids and correct branding', () => {
+  it('ships five default schemas with stable ids and correct branding', () => {
     expect(DEFAULT_SCHEMAS.map((t) => t.id)).toEqual([
       'smtogo',
       'generic',
-      'custom_example',
+      'custom_send_email_example_simple',
+      'custom_send_email_example_full',
       'blank',
     ])
     const find = (id: string) => DEFAULT_SCHEMAS.find((t) => t.id === id)!
@@ -41,17 +42,36 @@ describe('useSchemaStore', () => {
       subject: 'subject',
       bodyHtml: 'html',
     })
-    expect(find('custom_example').fields).toEqual({ to: 'email', subject: 'subject', body: 'content' })
+    expect(find('custom_send_email_example_simple').name).toBe('CustomSendEmailExampleSimple')
+    expect(find('custom_send_email_example_simple').fields).toEqual({
+      to: 'email',
+      subject: 'subject',
+      body: 'content',
+    })
+    expect(find('custom_send_email_example_full').name).toBe('CustomSendEmailExampleFull')
+    expect(find('custom_send_email_example_full').fields).toMatchObject({
+      from: 'from',
+      to: 'to',
+      cc: 'cc',
+      bcc: 'bcc',
+      replyTo: 'replyTo',
+      subject: 'subject',
+      bodyHtml: 'html',
+      bodyText: 'text',
+      attachments: 'attachments',
+      importance: 'importance',
+      sensitivity: 'sensitivity',
+    })
     expect(find('blank').fields).toEqual({})
   })
 
   it('seeds from defaults when storage is empty (undefined)', () => {
     const storage = memoryStorage() // load() → undefined
     const s = useSchemaStore({ storage, defaults: DEFAULT_SCHEMAS })
-    expect(s.schemas.value).toHaveLength(4)
+    expect(s.schemas.value).toHaveLength(5)
     expect(s.activeId.value).toBe('smtogo') // first schema active by default
     // seed is persisted as the editable baseline
-    expect(storage.items).toHaveLength(4)
+    expect(storage.items).toHaveLength(5)
   })
 
   it('does NOT auto-inject defaults when none are passed (opt-in)', () => {
@@ -82,7 +102,7 @@ describe('useSchemaStore', () => {
     const s = useSchemaStore({ storage, defaults: DEFAULT_SCHEMAS })
     const id = s.addSchema('Mine', { to: 'email', subject: 'subject' })
     await nextTick()
-    expect(s.schemas.value).toHaveLength(5)
+    expect(s.schemas.value).toHaveLength(6)
     expect(s.activeId.value).toBe(id)
     expect(s.activeFields.value).toEqual({ to: 'email', subject: 'subject' })
     expect(storage.items.find((t) => t.id === id)!.name).toBe('Mine')
@@ -104,7 +124,12 @@ describe('useSchemaStore', () => {
     const s = useSchemaStore({ storage: false, defaults: DEFAULT_SCHEMAS })
     // active is 'smtogo' (index 0); deleting it should pick 'generic' (the new index 0)
     s.deleteSchema('smtogo')
-    expect(s.schemas.value.map((t) => t.id)).toEqual(['generic', 'custom_example', 'blank'])
+    expect(s.schemas.value.map((t) => t.id)).toEqual([
+      'generic',
+      'custom_send_email_example_simple',
+      'custom_send_email_example_full',
+      'blank',
+    ])
     expect(s.activeId.value).toBe('generic')
   })
 
@@ -119,7 +144,7 @@ describe('useSchemaStore', () => {
 
   it('updateSchemaFields + setActiveFields write back to the right schema', () => {
     const s = useSchemaStore({ storage: false, defaults: DEFAULT_SCHEMAS })
-    s.selectSchema('custom_example')
+    s.selectSchema('custom_send_email_example_simple')
     const next: FieldMap = { to: 'email', subject: 'subject', body: 'content', from: 'from' }
     s.setActiveFields(next)
     expect(s.activeFields.value).toEqual(next)
@@ -138,19 +163,19 @@ describe('useSchemaStore', () => {
 
   it('duplicateSchema clones fields under a new id and selects it', () => {
     const s = useSchemaStore({ storage: false, defaults: DEFAULT_SCHEMAS })
-    const newId = s.duplicateSchema('custom_example', 'Custom (copy)')
+    const newId = s.duplicateSchema('custom_send_email_example_simple', 'Custom (copy)')
     expect(newId).not.toBeNull()
     expect(s.activeId.value).toBe(newId)
     expect(s.activeFields.value).toEqual(DEFAULT_SCHEMAS[2]!.fields)
-    expect(s.schemas.value).toHaveLength(5)
+    expect(s.schemas.value).toHaveLength(6)
   })
 
   it('resetToDefaults replaces the list with fresh copies', () => {
     const s = useSchemaStore({ storage: false, defaults: DEFAULT_SCHEMAS })
     s.addSchema('extra')
-    expect(s.schemas.value).toHaveLength(5)
+    expect(s.schemas.value).toHaveLength(6)
     s.resetToDefaults()
-    expect(s.schemas.value).toHaveLength(4)
+    expect(s.schemas.value).toHaveLength(5)
     expect(s.activeId.value).toBe('smtogo')
   })
 
@@ -163,22 +188,22 @@ describe('useSchemaStore', () => {
   it('persists on every mutation through the default watch', async () => {
     const storage = memoryStorage()
     const s = useSchemaStore({ storage, defaults: DEFAULT_SCHEMAS })
-    // seed already persisted 4; observe that later mutations land in storage too
+    // seed already persisted 5; observe that later mutations land in storage too
     s.renameSchema('smtogo', 'Primary')
     await nextTick()
     expect(storage.items.find((t) => t.id === 'smtogo')!.name).toBe('Primary')
     s.deleteSchema('generic')
     await nextTick()
-    expect(storage.items).toHaveLength(3)
+    expect(storage.items).toHaveLength(4)
   })
 
   it('initialActiveId selects a valid schema but falls back for a stale id', () => {
     const s1 = useSchemaStore({
       storage: false,
       defaults: DEFAULT_SCHEMAS,
-      initialActiveId: 'custom_example',
+      initialActiveId: 'custom_send_email_example_simple',
     })
-    expect(s1.activeId.value).toBe('custom_example')
+    expect(s1.activeId.value).toBe('custom_send_email_example_simple')
     const s2 = useSchemaStore({
       storage: false,
       defaults: DEFAULT_SCHEMAS,

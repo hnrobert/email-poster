@@ -13,8 +13,17 @@ Requires Node >= 18 (uses global `fetch`). Peer dependency: none (runtime dep is
 
 ```bash
 # Preview the resolved field map + payload without sending:
-npx email-poster send --dry-run --preset custom_example --url https://x.com \
+npx email-poster send --dry-run --preset custom_send_email_example_simple --url https://x.com \
   --to a@b.c --subject Hi --body Hello --header "Authorization: Bearer tok"
+
+# Full Power Automate Send Email V2 shape:
+npx email-poster send --dry-run --preset custom_send_email_example_full --serialize semicolon \
+  --url https://x.com --to a@b.c --cc c@b.c --subject Hi --body "<b>Hi</b>"
+
+# Full Power Automate Create Event V4 shape (and Trigger JSON Schema export):
+npx email-poster event --dry-run --preset custom_event_example_full --url https://x.com \
+  --subject "Sync" --start 2026-12-21T14:00:00+08:00 --end 2026-12-21T15:00:00+08:00
+npx email-poster event --print-schema
 
 # Send from stdin:
 echo "Hello" | npx email-poster send --preset smtogo --url https://x.com \
@@ -22,7 +31,7 @@ echo "Hello" | npx email-poster send --preset smtogo --url https://x.com \
 
 # Quick test: one command sends the built-in themed test email (monochrome
 # card, light + dark); --dry-run prints its HTML with no webhook needed:
-npx email-poster test --to a@b.c --preset custom_example --url https://x.com
+npx email-poster test --to a@b.c --preset custom_send_email_example_simple --url https://x.com
 npx email-poster test --dry-run --to a@b.c
 
 # Validate a config file (exit 0 = valid):
@@ -83,7 +92,7 @@ import { EmailPosterService, emailPosterProviders } from 'email-poster/adapters/
 
 const providers = emailPosterProviders({
   postUrl: process.env.MAIL_WEBHOOK_URL!,
-  preset: 'custom_example',
+  preset: 'custom_send_email_example_simple',
   headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
 })
 

@@ -120,7 +120,7 @@ describe('cli main()', () => {
   it('send --dry-run --json shows resolved field map + payload (no network)', async () => {
     const code = await main([
       'send', '--dry-run', '--json',
-      '--preset', 'custom_example',
+      '--preset', 'custom_send_email_example_simple',
       '--url', 'https://x.com',
       '--to', 'a@b.c',
       '--subject', 'Hi',
@@ -131,6 +131,100 @@ describe('cli main()', () => {
     const printed = JSON.parse(logSpy.mock.calls[0]![0] as string)
     expect(printed.fieldMap).toEqual({ to: 'email', subject: 'subject', body: 'content' })
     expect(printed.payload).toEqual({ email: 'a@b.c', subject: 'Hi', content: 'Hello' })
+  })
+
+  it('send --dry-run --json supports custom_send_email_example_full with semicolon + importance + sensitivity', async () => {
+    const code = await main([
+      'send', '--dry-run', '--json',
+      '--preset', 'custom_send_email_example_full',
+      '--serialize', 'semicolon',
+      '--url', 'https://x.com',
+      '--to', 'a@b.c', '--to', 'd@e.f',
+      '--cc', 'c@b.c', '--bcc', 'b@b.c',
+      '--reply-to', 'r@b.c',
+      '--importance', 'High',
+      '--sensitivity', 'Private',
+      '--subject', 'Full',
+      '--body', '<b>Hi</b>',
+    ])
+    expect(code).toBe(0)
+    const printed = JSON.parse(logSpy.mock.calls[0]![0] as string)
+    expect(printed.payload).toEqual({
+      to: 'a@b.c; d@e.f',
+      cc: 'c@b.c',
+      bcc: 'b@b.c',
+      replyTo: 'r@b.c',
+      importance: 'High',
+      sensitivity: 'Private',
+      subject: 'Full',
+      html: '<b>Hi</b>',
+    })
+  })
+
+  it('event --print-schema prints draft-07 JSON Schema without network', async () => {
+    const code = await main(['event', '--print-schema'])
+    expect(code).toBe(0)
+    expect(fetchMock).not.toHaveBeenCalled()
+    const schema = JSON.parse(logSpy.mock.calls[0]![0] as string)
+    expect(schema.$schema).toBe('http://json-schema.org/draft-07/schema#')
+    expect(schema.required).toEqual(['subject', 'start', 'end'])
+    expect(schema.properties.selectedDaysOfWeek).toEqual({ type: 'array', items: { type: 'string' } })
+  })
+
+  it('event --dry-run --json prints resolved event field map + payload', async () => {
+    const code = await main([
+      'event', '--dry-run', '--json',
+      '--preset', 'custom_event_example_full',
+      '--url', 'https://x.com/event',
+      '--subject', 'Weekly Sync',
+      '--start', '2026-12-21T14:00:00+08:00',
+      '--end', '2026-12-21T15:00:00+08:00',
+      '--required', 'a@b.c', '--required', 'd@e.f',
+      '--recurrence', 'weekly',
+      '--day', 'Monday', '--day', 'Thursday',
+      '--occurrences', '4',
+      '--reminder', '15',
+      '--category', 'Project',
+    ])
+    expect(code).toBe(0)
+    expect(fetchMock).not.toHaveBeenCalled()
+    const printed = JSON.parse(logSpy.mock.calls[0]![0] as string)
+    expect(printed.payload).toMatchObject({
+      subject: 'Weekly Sync',
+      start: '2026-12-21T14:00:00+08:00',
+      end: '2026-12-21T15:00:00+08:00',
+      timeZone: 'UTC',
+      requiredAttendees: 'a@b.c; d@e.f',
+      recurrence: 'weekly',
+      selectedDaysOfWeek: ['monday', 'thursday'],
+      numberOfOccurrences: 4,
+      reminderMinutesBeforeStart: 15,
+      categories: ['Project'],
+    })
+  })
+
+  it('event creates and prints eventId + webLink in json', async () => {
+    fetchMock.mockResolvedValue(
+      jsonRes(
+        { id: 'evt-42', webLink: 'https://outlook.office.com/event/42' },
+        { status: 201 },
+      ),
+    )
+    const code = await main([
+      'event', '--json',
+      '--url', 'https://x.com/event',
+      '--subject', 'Demo',
+      '--start', '2026-12-21T14:00:00Z',
+      '--end', '2026-12-21T15:00:00Z',
+    ])
+    expect(code).toBe(0)
+    const printed = JSON.parse(logSpy.mock.calls[0]![0] as string)
+    expect(printed).toMatchObject({
+      ok: true,
+      eventId: 'evt-42',
+      webLink: 'https://outlook.office.com/event/42',
+      status: 201,
+    })
   })
 
   it('send success parses messageId and prints json', async () => {

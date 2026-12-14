@@ -1,0 +1,19 @@
+{
+  "from": "noreply@example.com",
+  "to": "alice@example.com; bob@example.com",
+  "cc": "lead@example.com",
+  "bcc": "audit@example.com",
+  "replyTo": "support@example.com",
+  "subject": "Q4 Report",
+  "html": "<h2>Weekly Summary</h2><p>See attached PDF.</p>",
+  "text": "Weekly Summary — see attached PDF.",
+  "importance": "High",
+  "sensitivity": "Normal",
+  "attachments": [
+    {
+      "filename": "hello.txt",
+      "content": "SGVsbG8gZnJvbSBlbWFpbC1wb3N0ZXIh",
+      "contentType": "text/plain"
+    }
+  ]
+}

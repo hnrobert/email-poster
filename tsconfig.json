@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "paths": {
       "email-poster/pure": ["./src/pure.ts"],
+      "email-poster/event": ["./src/event/index.ts"],
       "email-poster": ["./src/index.ts"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

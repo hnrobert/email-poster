@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CustomEventExampleFull",
+  "description": "Power Automate HTTP POST Trigger JSON Schema covering all 22 Office 365 Outlook Create event (V4) parameters plus optional Microsoft Graph online-meeting fields (matches email-poster EventPoster preset: custom_event_example_full).",
+  "type": "object",
+  "properties": {
+    "calendarId": {
+      "type": "string",
+      "description": "Optional target calendar ID. Omit to write to the connection's default primary calendar."
+    },
+    "subject": {
+      "type": "string",
+      "description": "Required event subject / title."
+    },
+    "start": {
+      "type": "string",
+      "description": "Required ISO 8601 start date-time (e.g. 2026-12-21T14:00:00+08:00 with timeZone='UTC', or 2026-12-21T14:00:00 with a Windows display timeZone)."
+    },
+    "end": {
+      "type": "string",
+      "description": "Required ISO 8601 end date-time (must be after start; >= 24h when isAllDay is true)."
+    },
+    "timeZone": {
+      "type": "string",
+      "description": "Event time zone: 'UTC' (recommended with offset in start/end) or an exact Outlook Windows display name such as '(UTC+08:00) Beijing, Chongqing, Hong Kong, Urumqi'."
+    },
+    "body": {
+      "type": "string",
+      "description": "Optional event description (HTML supported)."
+    },
+    "location": {
+      "type": "string",
+      "description": "Optional event location text."
+    },
+    "requiredAttendees": {
+      "type": "string",
+      "description": "Optional required attendee email addresses separated by ';'."
+    },
+    "optionalAttendees": {
+      "type": "string",
+      "description": "Optional optional attendee email addresses separated by ';'."
+    },
+    "resourceAttendees": {
+      "type": "string",
+      "description": "Optional resource (room / equipment) email addresses separated by ';'."
+    },
+    "responseRequested": {
+      "type": "boolean",
+      "description": "Whether the organizer requests accept/decline responses (default true)."
+    },
+    "isAllDay": {
+      "type": "boolean",
+      "description": "Set true for an all-day event (start/end must span at least 24 hours)."
+    },
+    "showAs": {
+      "type": "string",
+      "description": "Free/busy status: free, tentative, busy, oof, workingElsewhere, or unknown."
+    },
+    "importance": {
+      "type": "string",
+      "description": "Event importance: low, normal, or high."
+    },
+    "sensitivity": {
+      "type": "string",
+      "description": "Event sensitivity: normal, personal, private, or confidential."
+    },
+    "categories": {
+      "type": "array",
+      "description": "Outlook color category names (e.g. ['Project', 'Urgent']).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "isReminderOn": {
+      "type": "boolean",
+      "description": "Whether a reminder alert is enabled (default true)."
+    },
+    "reminderMinutesBeforeStart": {
+      "type": "integer",
+      "description": "Minutes before event start to trigger the reminder (e.g. 15)."
+    },
+    "recurrence": {
+      "type": "string",
+      "description": "Recurrence pattern: none, daily, weekly, monthly, or yearly."
+    },
+    "recurrenceEnd": {
+      "type": "string",
+      "description": "Recurrence end date (YYYY-MM-DD). Mutually exclusive with numberOfOccurrences."
+    },
+    "numberOfOccurrences": {
+      "type": "integer",
+      "description": "How many times to repeat the event (maps to V4's 'Number of occurrences'). Mutually exclusive with recurrenceEnd."
+    },
+    "selectedDaysOfWeek": {
+      "type": "array",
+      "description": "Lowercase weekday names for weekly recurrence (sunday..saturday).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "isOnlineMeeting": {
+      "type": "boolean",
+      "description": "Optional Graph extension: set true to branch to Office 365 Outlook 'Send an HTTP request' (POST /v1.0/me/events) and create a Teams meeting link."
+    },
+    "onlineMeetingProvider": {
+      "type": "string",
+      "description": "Optional Graph extension: teamsForBusiness, skypeForBusiness, or skypeForConsumer."
+    }
+  },
+  "required": ["subject", "start", "end"],
+  "additionalProperties": true
+}

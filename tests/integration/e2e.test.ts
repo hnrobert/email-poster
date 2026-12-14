@@ -66,12 +66,50 @@ describe('EmailPoster.send (e2e, mocked fetch)', () => {
     expect(lastHeaders()['Authorization']).toBe('Bearer t')
   })
 
-  it('posts custom_example payload, synthesizes messageId when no id', async () => {
+  it('posts custom_send_email_example_simple payload, synthesizes messageId when no id', async () => {
     fetchMock.mockResolvedValue(jsonRes({ ok: true }))
-    const mail = new EmailPoster({ postUrl: 'https://x.com', preset: 'custom_example' })
+    const mail = new EmailPoster({
+      postUrl: 'https://x.com',
+      preset: 'custom_send_email_example_simple',
+    })
     const res = await mail.send({ to: 'a@b.c', subject: 'Hi', body: 'b' })
     expect(res.messageId).toMatch(/^<post-/)
     expect(lastBody()).toEqual({ email: 'a@b.c', subject: 'Hi', content: 'b' })
+  })
+
+  it('posts custom_send_email_example_full payload with semicolon recipients, cc/bcc/replyTo/attachments/importance/sensitivity', async () => {
+    fetchMock.mockResolvedValue(jsonRes({ ok: true, messageId: 'pa-run-42' }))
+    const mail = new EmailPoster({
+      postUrl: 'https://x.com',
+      preset: 'custom_send_email_example_full',
+      fromAddress: 'noreply@x.com',
+      recipients: { serialize: 'semicolon' },
+      headers: { Authorization: 'Bearer secret' },
+    })
+    const res = await mail.send({
+      to: ['a@b.c', 'd@e.f'],
+      cc: ['cc@x.com'],
+      bcc: ['bcc1@x.com', 'bcc2@x.com'],
+      replyTo: ['reply1@x.com', 'reply2@x.com'],
+      subject: 'Full SendEmailV2',
+      body: '<p>Hello</p>',
+      importance: 'High',
+      sensitivity: 'Normal',
+      attachments: [{ filename: 'a.txt', content: 'aGVsbG8=' }],
+    })
+    expect(res.messageId).toBe('pa-run-42')
+    expect(lastBody()).toEqual({
+      from: 'noreply@x.com',
+      to: 'a@b.c; d@e.f',
+      cc: 'cc@x.com',
+      bcc: 'bcc1@x.com; bcc2@x.com',
+      replyTo: 'reply1@x.com; reply2@x.com',
+      subject: 'Full SendEmailV2',
+      html: '<p>Hello</p>',
+      importance: 'High',
+      sensitivity: 'Normal',
+      attachments: [{ filename: 'a.txt', content: 'aGVsbG8=' }],
+    })
   })
 
   it('retries on 503 then succeeds', async () => {
@@ -214,7 +252,7 @@ describe('EmailPoster.send (e2e, mocked fetch)', () => {
     const afterSend = vi.fn()
     const mail = new EmailPoster({
       postUrl: 'https://x.com',
-      preset: 'custom_example',
+      preset: 'custom_send_email_example_simple',
       hooks: { beforeSend, afterSend },
     })
     await mail.send({ to: 'a@b.c', subject: 's', body: 'b' })

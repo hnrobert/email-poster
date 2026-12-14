@@ -36,6 +36,11 @@
       "import": "./dist/pure.js",
       "require": "./dist/pure.cjs"
     },
+    "./event": {
+      "types": "./dist/event.d.ts",
+      "import": "./dist/event.js",
+      "require": "./dist/event.cjs"
+    },
     "./vue": {
       "types": "./vue/index.d.ts",
       "import": "./vue/index.ts"
@@ -75,7 +80,7 @@
   "engines": {
     "node": ">=18"
   },
-  "packageManager": "pnpm@11.21.0",
+  "packageManager": "pnpm@11.24.0",
   "sideEffects": [
     "**/*.vue",
     "**/*.css"

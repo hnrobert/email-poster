@@ -40,15 +40,17 @@ describe('useMailInterfaceEditor', () => {
     expect(c.activePreset.value).toBeNull()
   })
 
-  it('applyPreset covers none / generic / custom_example', () => {
+  it('applyPreset covers none / generic / custom_send_email_example_simple / custom_send_email_example_full', () => {
     const c = useMailInterfaceEditor({})
     c.applyPreset('none')
     expect(c.fields.value).toEqual({})
     expect(c.activePreset.value).toBe('none')
     c.applyPreset('generic')
     expect(c.activePreset.value).toBe('generic')
-    c.applyPreset('custom_example')
-    expect(c.activePreset.value).toBe('custom_example')
+    c.applyPreset('custom_send_email_example_simple')
+    expect(c.activePreset.value).toBe('custom_send_email_example_simple')
+    c.applyPreset('custom_send_email_example_full')
+    expect(c.activePreset.value).toBe('custom_send_email_example_full')
   })
 
   it('resyncs the working copy when the source ref changes externally', async () => {
@@ -86,6 +88,8 @@ describe('useMailInterfaceEditor', () => {
       replyTo: 'reply_key',
       tagName: 'tag',
       headers: 'hdrs',
+      importance: 'importance',
+      sensitivity: 'sensitivity',
     })
     const payload = JSON.parse(c.payloadPreview.value) as Record<string, unknown>
     expect(payload.cc_key).toBe('cc@example.com')
@@ -93,6 +97,8 @@ describe('useMailInterfaceEditor', () => {
     expect(payload.reply_key).toBe('reply@example.com')
     expect(payload.tag).toBe('welcome')
     expect(payload.hdrs).toEqual({ 'X-Demo': 'true' })
+    expect(payload.importance).toBe('Normal')
+    expect(payload.sensitivity).toBe('Normal')
   })
 
   it('does not echo an external resync as update:modelValue (discard reaches clean in one step)', async () => {

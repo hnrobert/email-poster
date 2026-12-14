@@ -36,7 +36,8 @@ describe('exportInterface / importInterface round-trip', () => {
   it('presets round-trip losslessly', () => {
     expectRoundTrip({ preset: 'smtogo' })
     expectRoundTrip({ preset: 'generic' })
-    expectRoundTrip({ preset: 'custom_example' })
+    expectRoundTrip({ preset: 'custom_send_email_example_simple' })
+    expectRoundTrip({ preset: 'custom_send_email_example_full' })
   })
 
   it('explicit none + custom map round-trips', () => {
@@ -79,8 +80,20 @@ describe('exportInterface / importInterface round-trip', () => {
   })
 
   it('exportInterface accepts a partial (input) config', () => {
-    const def = exportInterface({ preset: 'custom_example' })
+    const def = exportInterface({ preset: 'custom_send_email_example_simple' })
     expect(def.fields).toEqual({ to: 'email', subject: 'subject', body: 'content' })
+  })
+
+  it('exportInterface / importInterface preserves semicolon recipient serialization', () => {
+    const parsed = EmailPosterConfigSchema.parse({
+      postUrl: 'https://x.com',
+      preset: 'custom_send_email_example_full',
+      recipients: { serialize: 'semicolon' },
+    })
+    const reimported = importInterface(exportInterface(parsed))
+    expect(reimported.recipients?.serialize).toBe('semicolon')
+    expect(reimported.fields.importance).toBe('importance')
+    expect(reimported.fields.sensitivity).toBe('sensitivity')
   })
 
   it('importInterface reconstructs fromAddress/extra/recipients', () => {
@@ -137,9 +150,38 @@ describe('detectInterface', () => {
     })
   })
 
-  it('detects the custom_example trigger shape', () => {
+  it('detects the custom_send_email_example_simple trigger shape', () => {
     const def = detectInterface({ email: 'c@d', subject: 'S', content: 'x' })
     expect(def.fields).toEqual({ to: 'email', subject: 'subject', body: 'content' })
+  })
+
+  it('detects the custom_send_email_example_full trigger shape', () => {
+    const def = detectInterface({
+      from: 'f@x.com',
+      to: 'a@b.c',
+      cc: 'c@d.e',
+      bcc: 'b@d.e',
+      replyTo: 'r@x.com',
+      subject: 'S',
+      html: '<b>x</b>',
+      text: 'x',
+      attachments: [],
+      importance: 'High',
+      sensitivity: 'Normal',
+    })
+    expect(def.fields).toEqual({
+      from: 'from',
+      to: 'to',
+      cc: 'cc',
+      bcc: 'bcc',
+      replyTo: 'replyTo',
+      subject: 'subject',
+      bodyHtml: 'html',
+      bodyText: 'text',
+      attachments: 'attachments',
+      importance: 'importance',
+      sensitivity: 'sensitivity',
+    })
   })
 
   it('falls back to a single body key', () => {

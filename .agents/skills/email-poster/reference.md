@@ -5,7 +5,7 @@
 | Key | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `postUrl` | `string (url)` | **required** | The downstream webhook URL. |
-| `preset` | `'smtogo' \| 'generic' \| 'custom_example'` | `smtogo` | Chooses the base field map. |
+| `preset` | `'none' \| 'smtogo' \| 'generic' \| 'custom_send_email_example_simple' \| 'custom_send_email_example_full'` | `smtogo` | Chooses the base field map. |
 | `fields` | `FieldMap` | — | Overrides/extends the preset's field map. |
 | `fromAddress` | `string` | — | Default From; overridden by `input.from`. |
 | `extra` | `Record<string, unknown>` | — | Static keys merged into every payload first. |
@@ -14,7 +14,7 @@
 | `timeoutMs` | `number` | `15000` | Per-attempt timeout. |
 | `retry` | `RetryConfig` | see below | Exponential backoff retry. |
 | `urlGuard` | `UrlGuardConfig` | — | Opt-in SSRF guard (off by default). |
-| `recipients` | `{ serialize: 'comma'\|'array', maxLength }` | `{ comma, 50 }` | Multi-recipient serialization + cap. |
+| `recipients` | `{ serialize: 'comma'\|'semicolon'\|'array', maxLength }` | `{ comma, 50 }` | Multi-recipient serialization + cap. |
 | `limits` | `{ maxLenRecipientEmail?, maxLenSubject?, maxLenBody? }` | all unset | Opt-in input length caps; **unset = unlimited** (default). HTML emails with inlined images run to hundreds of KB. |
 | `hooks` | `{ beforeSend?, afterSend?, onError? }` | — | Instance-only (never loaded from env). |
 | `parseMessageId` | `boolean` | `true` | Parse `id`/`messageId` from response JSON. |
@@ -34,7 +34,7 @@ Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(a
 
 ### `FieldMap` (all optional)
 
-`from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `body`, `bodyHtml`, `bodyText`, `type`, `attachments`, `headers`, `tagName`.
+`from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `body`, `bodyHtml`, `bodyText`, `type`, `attachments`, `headers`, `tagName`, `importance`, `sensitivity`.
 `body` is mutually exclusive with `bodyHtml`/`bodyText`.
 
 ## `SendMailInput`
@@ -44,7 +44,7 @@ Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(a
 | `to` | `string \| string[]` | yes | Recipients (deduped, trimmed). |
 | `cc` | `string \| string[]` | no | |
 | `bcc` | `string \| string[]` | no | |
-| `replyTo` | `string` | no | |
+| `replyTo` | `string \| string[]` | no | |
 | `from` | `string` | no | Overrides `config.fromAddress`. |
 | `subject` | `string` | yes | `min(1)`. |
 | `body` | `string` | yes | |
@@ -52,6 +52,8 @@ Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(a
 | `attachments` | `{ filename, content, contentType?, cid? }[]` | no | `content` = base64. |
 | `headers` | `Record<string,string>` | no | Emitted only if `fields.headers` maps them. |
 | `tagName` | `string` | no | Opaque tag; emitted only if `fields.tagName` maps it. |
+| `importance` | `'low'\|'normal'\|'high'\|'Low'\|'Normal'\|'High'` | no | Emitted only if `fields.importance` maps it. |
+| `sensitivity` | `string` | no | Sensitivity enum or Purview GUID; emitted only if `fields.sensitivity` maps it. |
 
 ## `SendResult`
 
@@ -115,7 +117,8 @@ import {
 
 | Export | Purpose |
 | --- | --- |
-| `PRESETS` | The four built-in field maps (`none` / `smtogo` / `generic` / `custom_example`). |
+| `PRESETS` | The five built-in email field maps (`none` / `smtogo` / `generic` / `custom_send_email_example_simple` / `custom_send_email_example_full`). |
+| `EVENT_PRESETS` | Built-in calendar event field maps (`none` / `custom_event_example_full`). |
 | `EmailPosterConfigSchema` | Zod schema for a `{ postUrl, preset, fields, … }` config. |
 | `buildPayload(input, config)` | Resolve a logical input + field map into the downstream JSON. |
 | `detectInterface(sample, { mode })` | Infer a `FieldMap` from a sample JSON instance or schema. |
@@ -286,7 +289,7 @@ Returns `{ schemas, activeId, activeSchema, activeFields, hasSchemas, selectSche
 addSchema, renameSchema, deleteSchema, updateSchemaFields, setActiveFields,
 duplicateSchema, resetToDefaults }`. An explicit empty stored array means "cleared" (not
 re-seeded); `undefined` means "never stored" (seed from `defaults`). Also exports `DEFAULT_SCHEMAS`
-(the four built-in schemas: `SMToGo` / `Resend-like` / `Custom Example` / `Blank`) and types
+(the five built-in schemas: `SMToGo` / `Resend-like` / `CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) and types
 `PostSchema`, `SchemaStorage`, `UseSchemaStoreOptions`, `UseSchemaStoreResult`.
 
 ### `useSchemaEditorBinding(modelValue, onUpdateModelValue, options?)` — editor ↔ store

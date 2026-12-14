@@ -23,6 +23,8 @@ export const FieldMapSchema = z
     attachments: z.string().optional(),
     headers: z.string().optional(),
     tagName: z.string().optional(),
+    importance: z.string().optional(),
+    sensitivity: z.string().optional(),
   })
   .superRefine((m, ctx) => {
     if (m.body && (m.bodyHtml || m.bodyText)) {
@@ -35,7 +37,11 @@ export const FieldMapSchema = z
   })
 export type FieldMap = z.infer<typeof FieldMapSchema>
 
-/** Built-in payload presets. `custom_example` is the "Custom Example" trigger shape. */
+/**
+ * Built-in payload presets.
+ * - `custom_send_email_example_simple`: minimal Power Automate / custom webhook shape
+ * - `custom_send_email_example_full`: full Power Automate `Send an email (V2)` shape (extends `smtogo`)
+ */
 export const PRESETS = {
   /**
    * No preset base — `fields` is the complete, authoritative map. Used by
@@ -47,8 +53,22 @@ export const PRESETS = {
   smtogo: { from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html' },
   /** Resend-like relay: { from, to, subject, html, text }. */
   generic: { from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', bodyText: 'text' },
-  /** Custom Example trigger shape: { email, subject, content }. */
-  custom_example: { to: 'email', subject: 'subject', body: 'content' },
+  /** CustomSendEmailExampleSimple trigger shape: { email, subject, content }. */
+  custom_send_email_example_simple: { to: 'email', subject: 'subject', body: 'content' },
+  /** CustomSendEmailExampleFull trigger shape: full Power Automate Send Email (V2) superset of smtogo. */
+  custom_send_email_example_full: {
+    from: 'from',
+    to: 'to',
+    cc: 'cc',
+    bcc: 'bcc',
+    replyTo: 'replyTo',
+    subject: 'subject',
+    bodyHtml: 'html',
+    bodyText: 'text',
+    attachments: 'attachments',
+    importance: 'importance',
+    sensitivity: 'sensitivity',
+  },
 } as const satisfies Record<string, FieldMap>
 
 export type PresetName = keyof typeof PRESETS
@@ -82,7 +102,15 @@ export const EmailPosterConfigSchema = z.object({
   /** Downstream webhook URL. */
   postUrl: z.string().url(),
   /** Select a built-in field-map preset. Overridden/extended by `fields`. */
-  preset: z.enum(['none', 'smtogo', 'generic', 'custom_example']).optional(),
+  preset: z
+    .enum([
+      'none',
+      'smtogo',
+      'generic',
+      'custom_send_email_example_simple',
+      'custom_send_email_example_full',
+    ])
+    .optional(),
   /** Override or extend the chosen preset's field map. */
   fields: FieldMapSchema.optional(),
   /** Default From address; `input.from` overrides per message. */
@@ -101,7 +129,7 @@ export const EmailPosterConfigSchema = z.object({
   recipients: z
     .object({
       /** How multi-recipient fields are serialized into the payload. */
-      serialize: z.enum(['comma', 'array']).default('comma'),
+      serialize: z.enum(['comma', 'semicolon', 'array']).default('comma'),
       /** Max total recipients across to/cc/bcc. */
       maxLength: z.number().int().min(1).default(50),
     })

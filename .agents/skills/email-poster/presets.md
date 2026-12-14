@@ -20,12 +20,53 @@ Field map: `{ from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', body
 ```
 With `type: 'text'` it instead emits `{ ..., "text": "<body>" }` (no `html` key). Resend-like dual-body gateways.
 
-## `custom_example` (Custom Example trigger shape)
+## `custom_send_email_example_simple` (`CustomSendEmailExampleSimple`)
 Field map: `{ to: 'email', subject: 'subject', body: 'content' }`
 ```json
 { "email": "a@b.c", "subject": "Hi", "content": "<b>X</b>" }
 ```
 > Single `body` key, so both `text` and `html` go into `content`; no `from` by default.
+
+## `custom_send_email_example_full` (`CustomSendEmailExampleFull`)
+Field map: `{ from: 'from', to: 'to', cc: 'cc', bcc: 'bcc', replyTo: 'replyTo', subject: 'subject', bodyHtml: 'html', bodyText: 'text', attachments: 'attachments', importance: 'importance', sensitivity: 'sensitivity' }`
+```json
+{
+  "from": "f@x.com",
+  "to": "a@b.c; d@e.f",
+  "cc": "lead@x.com",
+  "bcc": "audit@x.com",
+  "replyTo": "support@x.com",
+  "subject": "Hi",
+  "html": "<b>X</b>",
+  "attachments": [{ "filename": "doc.pdf", "content": "<base64>" }],
+  "importance": "High",
+  "sensitivity": "Normal"
+}
+```
+> Superset of `smtogo` covering all Power Automate `Send an email (V2)` parameters. Pair with `recipients: { serialize: 'semicolon' }` for native Outlook semicolon separation.
+
+## `custom_event_example_full` (`CustomEventExampleFull` — `EventPoster`)
+Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Power Automate `Create event (V4)` fields plus optional `isOnlineMeeting` / `onlineMeetingProvider`:
+```json
+{
+  "subject": "Weekly Sync",
+  "start": "2026-12-21T14:00:00+08:00",
+  "end": "2026-12-21T15:00:00+08:00",
+  "timeZone": "UTC",
+  "body": "<p>Agenda</p>",
+  "location": "Room 302",
+  "requiredAttendees": "alice@x.com; bob@x.com",
+  "showAs": "busy",
+  "importance": "high",
+  "sensitivity": "normal",
+  "categories": ["Project"],
+  "isReminderOn": true,
+  "reminderMinutesBeforeStart": 15,
+  "recurrence": "weekly",
+  "selectedDaysOfWeek": ["monday", "thursday"],
+  "numberOfOccurrences": 6
+}
+```
 
 ## Custom (no preset)
 ```ts

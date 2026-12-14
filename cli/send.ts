@@ -3,7 +3,7 @@ import { EmailPoster } from '../src/poster'
 import { resolveFieldMap } from '../src/config'
 import { buildPayload } from '../src/payload'
 import { isEmailPosterError } from '../src/errors'
-import type { SendMailInput } from '../src/input'
+import type { EmailImportance, SendMailInput } from '../src/input'
 import { loadBaseConfig, deepMerge } from './config-loader'
 import { createDebug, redactHeaders } from './log'
 import type { AttemptInfo } from '../src/types'
@@ -12,7 +12,7 @@ export interface SendFlags {
   to: string[]
   cc: string[]
   bcc: string[]
-  replyTo?: string
+  replyTo: string[]
   from?: string
   subject?: string
   body?: string
@@ -22,6 +22,9 @@ export interface SendFlags {
   attach: string[]
   header: string[]
   tag?: string
+  importance?: EmailImportance
+  sensitivity?: string
+  serialize?: 'comma' | 'semicolon' | 'array'
   preset?: string
   config?: string
   url?: string
@@ -37,6 +40,7 @@ export interface CommonMailFlags {
   config?: string
   url?: string
   timeoutMs?: number
+  serialize?: 'comma' | 'semicolon' | 'array'
   headers: Record<string, string>
 }
 
@@ -51,6 +55,7 @@ export async function buildPoster(flags: CommonMailFlags): Promise<EmailPoster> 
   if (flags.preset) flagCfg.preset = flags.preset
   if (flags.url) flagCfg.postUrl = flags.url
   if (flags.timeoutMs !== undefined) flagCfg.timeoutMs = flags.timeoutMs
+  if (flags.serialize) flagCfg.recipients = { serialize: flags.serialize }
   if (Object.keys(flags.headers).length) flagCfg.headers = flags.headers
   flagCfg.log = false
   return new EmailPoster(deepMerge(base, flagCfg))
@@ -79,16 +84,25 @@ export async function runSend(flags: SendFlags): Promise<number> {
   }
   if (flags.cc.length) input.cc = flags.cc
   if (flags.bcc.length) input.bcc = flags.bcc
-  if (flags.replyTo) input.replyTo = flags.replyTo
+  if (flags.replyTo.length) input.replyTo = flags.replyTo
   if (flags.from) input.from = flags.from
   if (flags.tag) input.tagName = flags.tag
+  if (flags.importance) input.importance = flags.importance
+  if (flags.sensitivity) input.sensitivity = flags.sensitivity
   if (attachments.length) input.attachments = attachments
 
   // Config layer: rc < env < --config file < flags (buildPoster forces log:false —
   // the CLI prints its own result lines).
   let mail: EmailPoster
   try {
-    mail = await buildPoster({ preset: flags.preset, config: flags.config, url: flags.url, timeoutMs: flags.timeoutMs, headers })
+    mail = await buildPoster({
+      preset: flags.preset,
+      config: flags.config,
+      url: flags.url,
+      timeoutMs: flags.timeoutMs,
+      serialize: flags.serialize,
+      headers,
+    })
   } catch (e) {
     return fail(isEmailPosterError(e) ? `${e.message} (${e.detail ?? e.code})` : String(e))
   }

@@ -15,6 +15,10 @@ export type Attachment = z.infer<typeof AttachmentSchema>
 
 const Recipients = z.union([z.string(), z.array(z.string())])
 
+/** Accepted importance values (Power Automate Send Email V2 uses Low/Normal/High). */
+export const EmailImportanceSchema = z.enum(['low', 'normal', 'high', 'Low', 'Normal', 'High'])
+export type EmailImportance = z.infer<typeof EmailImportanceSchema>
+
 /**
  * The canonical email input contract. Logical fields are mapped onto the
  * downstream webhook's JSON keys via `config.fields` (or a preset).
@@ -23,7 +27,7 @@ export const SendMailInputSchema = z.object({
   to: Recipients,
   cc: Recipients.optional(),
   bcc: Recipients.optional(),
-  replyTo: z.string().optional(),
+  replyTo: Recipients.optional(),
   /** Overrides `config.fromAddress` for this message only. */
   from: z.string().optional(),
   subject: z.string().min(1),
@@ -35,6 +39,10 @@ export const SendMailInputSchema = z.object({
   headers: z.record(z.string(), z.string()).optional(),
   /** Opaque business tag — emitted only if `fields.tagName` maps it. */
   tagName: z.string().optional(),
+  /** Email importance — emitted only if `fields.importance` maps it. */
+  importance: EmailImportanceSchema.optional(),
+  /** Email sensitivity (e.g. Normal/Personal/Private/Confidential or Purview label GUID). */
+  sensitivity: z.string().min(1).optional(),
 })
 /**
  * What callers pass to `send()`/`validate()`. Mirrors the schema's INPUT shape, so

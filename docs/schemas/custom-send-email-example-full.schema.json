@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CustomSendEmailExampleFull",
+  "description": "Power Automate HTTP POST Trigger JSON Schema covering all Office 365 Outlook Send an email (V2) parameters (matches email-poster preset: custom_send_email_example_full, superset of smtogo).",
+  "type": "object",
+  "properties": {
+    "from": {
+      "type": "string",
+      "description": "Optional From (Send as) address. Requires Exchange Send As / Send on behalf permission, or use Shared Mailbox (V2)."
+    },
+    "to": {
+      "type": "string",
+      "description": "Required recipient email address(es), separated by ';' (or ',' if Flow normalizes via replace)."
+    },
+    "cc": {
+      "type": "string",
+      "description": "Optional CC recipient email address(es), separated by ';'."
+    },
+    "bcc": {
+      "type": "string",
+      "description": "Optional BCC recipient email address(es), separated by ';'."
+    },
+    "replyTo": {
+      "type": "string",
+      "description": "Optional Reply-To email address(es), separated by ';'."
+    },
+    "subject": {
+      "type": "string",
+      "description": "Required email subject line."
+    },
+    "html": {
+      "type": "string",
+      "description": "HTML email body (preferred when present; falls back to text)."
+    },
+    "text": {
+      "type": "string",
+      "description": "Plain-text email body (used when html is omitted)."
+    },
+    "importance": {
+      "type": "string",
+      "description": "Email importance: Low, Normal, or High (default Normal)."
+    },
+    "sensitivity": {
+      "type": "string",
+      "description": "Classic sensitivity (Normal, Personal, Private, Confidential) or a tenant Microsoft Purview sensitivity label GUID."
+    },
+    "attachments": {
+      "type": "array",
+      "description": "Optional file attachments. Map via Select + base64ToBinary() into { Name, ContentBytes } before passing to Send an email (V2).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "Attachment filename including extension (e.g. report.pdf)."
+          },
+          "content": {
+            "type": "string",
+            "description": "Pure base64-encoded file bytes (do NOT include a data:*;base64, prefix)."
+          },
+          "contentType": {
+            "type": "string",
+            "description": "Optional MIME type (e.g. application/pdf)."
+          },
+          "cid": {
+            "type": "string",
+            "description": "Optional Content-ID for inline images."
+          }
+        },
+        "required": ["filename", "content"]
+      }
+    }
+  },
+  "required": ["to", "subject"],
+  "additionalProperties": true
+}

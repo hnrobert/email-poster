@@ -45,7 +45,9 @@ Manual copy: `cp -R node_modules/email-poster/.agents/skills/email-poster ~/.cla
 |---|---|---|
 | `{ from, to, subject, html }` | `smtogo` | the smtogo / Resend-html shape |
 | `{ from, to, subject, html, text }` (html+text split) | `generic` | resend-like dual-body |
-| `{ email, subject, content }` | `custom_example` | the Custom Example trigger shape |
+| `{ email, subject, content }` | `custom_send_email_example_simple` | `CustomSendEmailExampleSimple` minimal trigger shape |
+| `{ from, to, cc, bcc, replyTo, subject, html, text, attachments, importance, sensitivity }` | `custom_send_email_example_full` | `CustomSendEmailExampleFull` full Power Automate Send Email (V2) shape |
+| Calendar events (`Create event (V4)`) via `EventPoster` | `custom_event_example_full` | `CustomEventExampleFull` full Power Automate Create Event (V4) shape |
 | Anything else | omit `preset`, declare `fields` | fully custom |
 
 If none fit, declare a custom field map — see `presets.md` for the exact JSON each preset emits.
@@ -57,7 +59,7 @@ import { EmailPoster } from 'email-poster'
 
 const mail = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,     // the webhook
-  preset: 'smtogo',                            // or 'generic' | 'custom_example'
+  preset: 'smtogo',                            // or 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
   fromAddress: 'noreply@example.com',          // default From
   headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` }, // auth
 })
@@ -103,7 +105,7 @@ live downstream-payload preview, detect-from-sample, and import/export (Interfac
 JSON Schema). Ships a ready `<MailInterfaceEditor>` SFC and headless composables
 (`useMailInterfaceEditor()`, `useSchemaStore()` + `DEFAULT_SCHEMAS`,
 `useSchemaEditorBinding()`). Schemas persist to `localStorage` by default and seed, on first
-use, from the built-in presets (SMToGo / Resend-like / Custom Example / Blank); importing the
+use, from the built-in presets (SMToGo / Resend-like / CustomSendEmailExampleSimple / CustomSendEmailExampleFull / Blank); importing the
 seed is opt-in (`defaults: DEFAULT_SCHEMAS`). Browser-safe (depends only on `vue` +
 `email-poster/pure`). Requires Vue ≥ 3.4 and `vite.optimizeDeps.exclude: ['email-poster']` (the
 SFC ships as `.vue` source). See `reference.md` for the full props / emits / slots / composable /
