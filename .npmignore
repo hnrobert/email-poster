@@ -1,5 +1,5 @@
 # Development sources & tooling — not published.
-# (package.json "files" already whitelists dist/.agents/README/LICENSE/CHANGELOG;
+# (package.json "files" already whitelists dist/.agents/README/LICENSE;
 # this is a belt-and-suspenders exclude list if "files" is ever removed.)
 src/
 cli/
@@ -8,6 +8,7 @@ tests/
 docs/
 .github/
 .editorconfig
+.markdownlint.json
 .npmignore
 .gitignore
 .gitattributes

@@ -38,7 +38,7 @@ npx email-poster test --dry-run --to a@b.c
 npx email-poster validate --config .email-posterrc.json
 ```
 
-Config precedence (`send`, `test`): `.email-posterrc.json` < `EMAIL_POSTER_*` env < `--config <file>` < CLI flags.
+Config precedence — `send` / `test`: `.email-posterrc.json` < `EMAIL_POSTER_*` env < `--config <file>` < CLI flags; `event`: `EMAIL_POSTER_EVENT_*` env < `--config <file>` < CLI flags.
 
 Staying current: bare `npx email-poster` is pinned to the first version its
 cache resolved (and to the project's installed version, if any) — see
@@ -55,9 +55,14 @@ await send({ to: 'a@b.c', subject: 'Hi', body: 'b' })
 Env vars: `EMAIL_POSTER_POST_URL`, `EMAIL_POSTER_PRESET`, `EMAIL_POSTER_FROM_ADDRESS`,
 `EMAIL_POSTER_HEADERS` (JSON), `EMAIL_POSTER_EXTRA` (JSON), `EMAIL_POSTER_TIMEOUT_MS`,
 `EMAIL_POSTER_SUCCESS_CODES` (csv), `EMAIL_POSTER_RETRY_CODES`, `EMAIL_POSTER_RETRY_MAX_ATTEMPTS`,
-`EMAIL_POSTER_RETRY_BASE_DELAY_MS`, `EMAIL_POSTER_RETRY_MAX_DELAY_MS`, `EMAIL_POSTER_PARSE_MESSAGE_ID`.
+`EMAIL_POSTER_RETRY_BASE_DELAY_MS`, `EMAIL_POSTER_RETRY_MAX_DELAY_MS`,
+`EMAIL_POSTER_PARSE_MESSAGE_ID`, `EMAIL_POSTER_LOG`.
 
 Or build explicitly: `import { EmailPoster } from 'email-poster'`; singleton: `import { configure, send } from 'email-poster'`.
+
+`EventPoster.fromEnv()` reads the `EMAIL_POSTER_EVENT_*` set: the same suffixes as the mail
+set, minus `_FROM_ADDRESS` / `_PARSE_MESSAGE_ID`, plus `_CALENDAR_ID`, `_TIME_ZONE`,
+`_PARSE_RESPONSE`.
 
 ## Nuxt 3
 
@@ -124,6 +129,33 @@ app.post('/mail', createMailRoute(poster))
 // POST /mail { "to": "a@b.c", "subject": "Hi", "body": "<b>x</b>" }
 // → 200 { "ok": true, "messageId": "...", "status": 200 }
 ```
+
+## Calendar events (`EventPoster`)
+
+The adapters above wrap `EmailPoster` only. For calendar events, construct `EventPoster`
+directly — `create()` validates, POSTs, and returns the parsed event:
+
+```ts
+import { EventPoster } from 'email-poster'
+
+const calendar = new EventPoster({
+  postUrl: process.env.EVENT_WEBHOOK_URL!,
+  preset: 'custom_event_example_full', // default
+  timeZone: 'UTC',
+  headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
+})
+
+const res = await calendar.create({
+  subject: 'Weekly Sync',
+  start: '2026-12-21T14:00:00+08:00', // ISO 8601; end must be after start
+  end: '2026-12-21T15:00:00+08:00',
+  requiredAttendees: ['alice@example.com', 'bob@example.com'],
+})
+// res.eventId, res.webLink
+```
+
+To build the Power Automate flow that receives these posts, follow
+[`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md).
 
 ## HTML template (optional subpath)
 

@@ -1,7 +1,7 @@
 {
   "name": "email-poster",
   "version": "0.3.9",
-  "description": "Schema-driven email sending over HTTP POST webhooks (SMToGo / Resend-like / custom JSON gateways).",
+  "description": "Schema-driven email and calendar events over HTTP POST webhooks (SMToGo / Resend-like / Power Automate / custom JSON gateways).",
   "keywords": [
     "email",
     "mail",
@@ -9,7 +9,10 @@
     "webhook",
     "transactional",
     "resend",
-    "nodemailer-alternative"
+    "nodemailer-alternative",
+    "calendar",
+    "outlook",
+    "power-automate"
   ],
   "license": "Apache-2.0",
   "author": "hnrobert",

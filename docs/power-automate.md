@@ -3,6 +3,12 @@
 Complete reference for designing, pasting, securing, and troubleshooting **Power Automate**
 (`When a HTTP request is received`) webhooks paired with `email-poster`.
 
+- [Quick-Start: Power Automate Designer Checklist](#quick-start-power-automate-designer-checklist)
+- [1. CustomSendEmailExampleSimple — Minimal Send an email (V2)](#1-customsendemailexamplesimple--minimal-send-an-email-v2)
+- [2. CustomSendEmailExampleFull — Full Send an email (V2)](#2-customsendemailexamplefull--full-send-an-email-v2)
+- [3. CustomEventExampleFull — Full Create event (V4)](#3-customeventexamplefull--full-create-event-v4)
+- [4. Power Automate HTTP Trigger Schema Rules & Pitfalls](#4-power-automate-http-trigger-schema-rules--pitfalls)
+
 ## Built-in Presets & Ready-to-Paste Schema Files
 
 Every preset has a matching standalone JSON Schema file (copy directly into Power Automate's
@@ -165,8 +171,8 @@ expressions reference this exact name.
 
 - **From:** `coalesce(triggerBody()?['attachments'], createArray())`
 - **Map (Key → Value expression):**
-  - `Name` → `coalesce(item()?['filename'], item()?['Name'], item()?['name'])`
-  - `ContentBytes` → `base64ToBinary(coalesce(item()?['content'], item()?['ContentBytes'], item()?['contentBytes']))`
+   - `Name` → `coalesce(item()?['filename'], item()?['Name'], item()?['name'])`
+   - `ContentBytes` → `base64ToBinary(coalesce(item()?['content'], item()?['ContentBytes'], item()?['contentBytes']))`
 
 > **Alternative (preserve explicit `contentType`):** If you want Outlook to receive the exact
 > MIME type from `attachments[].contentType`, set `ContentBytes` to:
@@ -443,11 +449,11 @@ When **Who can trigger the flow** is set to `Anyone`, anyone holding the URL (wh
 a SAS `sig` query parameter) can invoke it. Always layer a shared secret header:
 
 - **Recommended (`Condition` + `Response 401` + `Terminate`):**
-  - Left: `coalesce(triggerOutputs()?['headers']?['Authorization'], '')`
-  - Operator: `is equal to`
-  - Right: `Bearer <long-random-secret>`
-  - Returns an explicit HTTP `401` so callers (and `email-poster`, which does **not** retry
-    `401`) fail fast with a clear error.
+   - Left: `coalesce(triggerOutputs()?['headers']?['Authorization'], '')`
+   - Operator: `is equal to`
+   - Right: `Bearer <long-random-secret>`
+   - Returns an explicit HTTP `401` so callers (and `email-poster`, which does **not** retry
+     `401`) fail fast with a clear error.
 - **Alternative (Trigger Conditions):** In the trigger's **Settings → Trigger Conditions**,
   add `@equals(triggerOutputs()?['headers']?['Authorization'], 'Bearer YOUR_SECRET')`. Note
   that rejected requests receive `202 Accepted` and silently do not run, making debugging harder.
@@ -458,12 +464,12 @@ a SAS `sig` query parameter) can invoke it. Always layer a shared secret header:
   the JSON Schema is only used to populate Dynamic Content tokens in the designer.
 - If you turn **Schema Validation On**, Power Automate strictly validates incoming JSON and
   returns `400 TriggerInputSchemaMismatch` on type mismatches:
-  - Keep **only truly required fields** inside `"required"` (`["to", "subject"]` for email;
-    `["subject", "start", "end"]` for events).
-  - **Omit absent optional fields rather than sending `null`**. Using `"type": ["string", "null"]`
-    is valid JSON Schema, but Power Automate's designer often drops union-typed properties from
-    the Dynamic Content picker. `email-poster`'s `buildPayload` and `buildEventPayload` already
-    omit unset optional fields cleanly, matching single-type schemas out of the box.
+   - Keep **only truly required fields** inside `"required"` (`["to", "subject"]` for email;
+     `["subject", "start", "end"]` for events).
+   - **Omit absent optional fields rather than sending `null`**. Using `"type": ["string", "null"]`
+     is valid JSON Schema, but Power Automate's designer often drops union-typed properties from
+     the Dynamic Content picker. `email-poster`'s `buildPayload` and `buildEventPayload` already
+     omit unset optional fields cleanly, matching single-type schemas out of the box.
 
 ### 4.3 Critical WDL expression rules
 

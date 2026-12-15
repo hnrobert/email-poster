@@ -200,8 +200,9 @@ install-skill OPTIONS
   [agent]                claude | codex | gemini | cursor | opencode | all
                          (omit to auto-detect installed agents; fallback: claude)
 
-CONFIG PRECEDENCE (send, test)
-  .email-posterrc.json  <  EMAIL_POSTER_* env  <  --config <file>  <  CLI flags
+CONFIG PRECEDENCE
+  send, test   .email-posterrc.json  <  EMAIL_POSTER_* env  <  --config <file>  <  CLI flags
+  event        EMAIL_POSTER_EVENT_* env  <  --config <file>  <  CLI flags
 
 EXAMPLES
   email-poster send --preset custom_send_email_example_simple --url https://x.com \\

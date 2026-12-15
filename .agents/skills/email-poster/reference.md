@@ -1,4 +1,4 @@
-# Reference — config, input, errors
+# Reference — config, input, errors, calendar events
 
 ## `EmailPosterConfig`
 
@@ -74,6 +74,118 @@ Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(a
 
 `EmailPosterError` has `{ code, status?, detail?, requestId?, cause? }`. Guard with `isEmailPosterError(e)`.
 
+## Calendar events: `EventPoster`
+
+`new EventPoster(config).create(input, opts?)` POSTs a calendar event to a webhook through
+the same pipeline as `EmailPoster.send()` — timeout, retry, abort, SSRF guard, hooks, logging,
+and the `EmailPosterError` / `ErrorCode` vocabulary above. Exported from `email-poster` and
+`email-poster/event`; its schemas and payload helpers are in `email-poster/pure` (see below).
+
+### `EventPosterConfig`
+
+| Key | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `postUrl` | `string (url)` | **required** | The downstream calendar webhook URL. |
+| `preset` | `'none' \| 'custom_event_example_full'` | `custom_event_example_full` | Chooses the base field map. |
+| `fields` | `EventFieldMap` | — | Overrides/extends the preset's field map (same keys as `CreateEventInput`). |
+| `calendarId` | `string` | — | Default calendar; overridden by `input.calendarId`. |
+| `timeZone` | `string` | `'UTC'` | Default time zone; overridden by `input.timeZone`. |
+| `extra` | `Record<string, unknown>` | — | Static keys merged into every payload first. |
+| `headers` | `Record<string, string>` | `{}` | HTTP/auth headers. `Content-Type` is forced to `application/json`. |
+| `successCodes` | `number[]` | — | Override success (default = any 2xx). |
+| `timeoutMs` | `number` | `15000` | Per-attempt timeout. |
+| `retry` | `RetryConfig` | see above | Same shape as `EmailPosterConfig.retry`. |
+| `urlGuard` | `UrlGuardConfig` | — | Opt-in SSRF guard (off by default). |
+| `attendees` | `{ serialize: 'semicolon'\|'comma'\|'array', maxLength }` | `{ semicolon, 500 }` | Attendee serialization + cap. |
+| `limits` | `{ maxLenSubject?, maxLenBody?, maxLenLocation? }` | all unset | Opt-in caps; **unset = unlimited**. |
+| `hooks` | `{ beforeSend?, afterSend?, onError? }` | — | Same contract as the `EmailPoster` hooks. |
+| `parseEventResponse` | `boolean` | `true` | Parse `id` / `webLink` / … from the response JSON. |
+| `log` | `boolean` | `true` | One terminal line per `create()`; `false` or `EMAIL_POSTER_EVENT_LOG=false` silences. |
+
+### `CreateEventInput`
+
+Every Power Automate **Create event (V4)** parameter. Only `subject`, `start`, and `end` are
+required; unset fields are omitted from the payload.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `subject` | `string` | Required, `min(1)`. |
+| `start` / `end` | `string` | Required ISO 8601 date-times; `end` must be after `start`. |
+| `timeZone` | `string` | Windows display name or `'UTC'` (V4 rejects IANA zone names). |
+| `calendarId` | `string` | Target calendar. |
+| `body` | `string` | Description (HTML). |
+| `location` | `string` | Location text. |
+| `requiredAttendees` / `optionalAttendees` / `resourceAttendees` | `string \| string[]` | Attendee addresses. |
+| `responseRequested` | `boolean` | Request accept/decline responses. |
+| `isAllDay` | `boolean` | All-day event; the span must be ≥ 24h. |
+| `showAs` | `'free'\|'tentative'\|'busy'\|'oof'\|'workingElsewhere'\|'unknown'` | Free/busy status. |
+| `importance` | `'low'\|'normal'\|'high'` (any case) | Lowercased in the payload. |
+| `sensitivity` | `'normal'\|'personal'\|'private'\|'confidential'` (any case) | Lowercased in the payload. |
+| `categories` | `string[]` | Outlook category names. |
+| `isReminderOn` | `boolean` | Reminder enabled. |
+| `reminderMinutesBeforeStart` | `number` | Integer minutes before start (`≥ 0`). |
+| `recurrence` | `'none'\|'daily'\|'weekly'\|'monthly'\|'yearly'` (any case) | Lowercased in the payload. |
+| `recurrenceEnd` | `string` | ISO date; XOR with `numberOfOccurrences`. |
+| `numberOfOccurrences` | `number` | Integer `≥ 1`; XOR with `recurrenceEnd`. |
+| `selectedDaysOfWeek` | `string[]` | Weekday names (any case) → lowercased + deduped; only valid with `recurrence: 'weekly'`. |
+| `isOnlineMeeting` | `boolean` | Graph extension — needs a Graph branch in the Flow. |
+| `onlineMeetingProvider` | `'teamsForBusiness'\|'skypeForBusiness'\|'skypeForConsumer'` | Graph extension. |
+
+`create()` throws `EmailPosterError` with `VALIDATION_FAILED` — before any network call —
+when `start` / `end` are not ISO 8601 date-times, `end` is not after `start`, an all-day
+event spans less than 24 hours, an attendee is not a valid email, the attendee count exceeds
+`attendees.maxLength`, `recurrenceEnd` and `numberOfOccurrences` are both set (or either is
+set without a `recurrence`), `selectedDaysOfWeek` is used with a recurrence other than
+`weekly`, or an optional `limits` cap is exceeded.
+
+### `CreateEventResult`
+
+`{ eventId: string, status: number, response: Response, requestId?: string, webLink?, iCalUId?, seriesMasterId?, onlineMeetingUrl?, start?, end? }`
+
+Parsed from the webhook's JSON response when `parseEventResponse` is true: `eventId` comes
+from `id` / `eventId` / `requestId` (synthesized as `<event-<hex>@webhook>` when absent);
+`webLink`, `iCalUId`, and `seriesMasterId` are read as-is; `onlineMeetingUrl` falls back to
+`onlineMeeting.joinUrl`; `start` / `end` come from `startWithTimeZone` / `endWithTimeZone`
+or a `{ dateTime }` object.
+
+### `EVENT_PRESETS`
+
+`none` (empty base) and `custom_event_example_full` — every key maps to itself
+(`calendarId` → `calendarId`, …, `onlineMeetingProvider` → `onlineMeetingProvider`). Resolve
+the effective map with `resolveEventFieldMap(config)`, export/import it with
+`exportEventInterface` / `importEventInterface`, and derive the trigger's JSON Schema with
+`exportEventPayloadSchema`.
+
+### Env vars
+
+`EventPoster.fromEnv()` reads `EMAIL_POSTER_EVENT_` + `POST_URL`, `PRESET`, `CALENDAR_ID`,
+`TIME_ZONE`, `HEADERS` (JSON), `EXTRA` (JSON), `SUCCESS_CODES` (csv), `TIMEOUT_MS`,
+`PARSE_RESPONSE`, `LOG`, `RETRY_CODES`, `RETRY_MAX_ATTEMPTS`, `RETRY_BASE_DELAY_MS`,
+`RETRY_MAX_DELAY_MS`. Functions (hooks, `urlGuard.resolver`) are never loaded from env.
+
+### Power Automate webhook contract
+
+What a **When a HTTP request is received** flow must do so `email-poster` callers work
+unchanged. The click-by-click guide with every action expression is
+[`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md).
+
+| Preset | Flow reads | Flow should respond |
+| --- | --- | --- |
+| `custom_send_email_example_simple` | `email`, `subject`, `content` | `200 { ok, messageId }` |
+| `custom_send_email_example_full` | `to` / `cc` / `bcc` / `replyTo` (`replace(…, ',', ';')`), `html` or `text` → Body, `importance`, `sensitivity`, `attachments[]` → `Select` + `base64ToBinary()` → `{ Name, ContentBytes }` | `200 { ok, messageId }` — **Send an email (V2)** returns no id, so echo `workflow()?['run']?['name']` |
+| `custom_event_example_full` | every `Create event (V4)` field — `toLower` the enums, `equals(…, null)` for booleans and integers | `201 { ok, id, iCalUId, seriesMasterId, webLink, start, end }` from the action output |
+
+- **Auth:** set **Who can trigger the flow** to `Anyone`, then guard the flow with a
+  `Condition` on `triggerOutputs()?['headers']?['Authorization']` that responds `401` unless
+  it equals the caller's `Bearer` token.
+- **Flow-side pitfalls:** never call `empty()` on a boolean or integer (use `equals(x, null)`);
+  switch array inputs (`Attachments`, `Categories`, `Selected days of week`) to entire-array
+  mode (the `T` icon) and `Body` to code view (`</>`) before inserting expressions; send an
+  offset in `start` / `end` with `timeZone: 'UTC'` rather than an IANA zone name.
+- **Schemas:** `npx email-poster event --print-schema` prints the Create event trigger
+  schema; `npx email-poster export-interface --config <cfg> --json-schema` prints one for any
+  email config.
+
 ## Rate limiting (root export)
 
 Opt-in, framework-free. Two levels:
@@ -103,9 +215,11 @@ pure data, so the HTTP error shape stays yours. In-memory, single-instance.
 
 ## Browser-safe subset: `email-poster/pure`
 
-The entire field-mapping / payload / interface layer with **zero `node:` imports** — no `fetch`,
-no transport, no `EmailPoster` class. Safe to import from a browser bundle or edge worker, and
-the foundation `email-poster/vue` is built on. Use it directly when you only need the schema helpers:
+The entire field-mapping / payload / interface layer for both mail and calendar events, with
+**zero `node:` imports** — no `fetch`, no transport, no `EmailPoster` / `EventPoster` classes.
+Safe to import from a browser bundle or edge worker, and the foundation `email-poster/vue` is
+built on. (`email-poster/event` is the Node-side event entry: `EventPoster` plus everything
+below.) Use it directly when you only need the schema helpers:
 
 ```ts
 import {
@@ -118,13 +232,18 @@ import {
 | Export | Purpose |
 | --- | --- |
 | `PRESETS` | The five built-in email field maps (`none` / `smtogo` / `generic` / `custom_send_email_example_simple` / `custom_send_email_example_full`). |
-| `EVENT_PRESETS` | Built-in calendar event field maps (`none` / `custom_event_example_full`). |
-| `EmailPosterConfigSchema` | Zod schema for a `{ postUrl, preset, fields, … }` config. |
-| `buildPayload(input, config)` | Resolve a logical input + field map into the downstream JSON. |
+| `EmailPosterConfigSchema` | Zod schema for a `{ postUrl, preset, fields, … }` mail config. |
+| `buildPayload(input, config)` | Resolve a logical mail input + field map into the downstream JSON. |
 | `detectInterface(sample, { mode })` | Infer a `FieldMap` from a sample JSON instance or schema. |
 | `exportInterface(config)` | Serialize the effective map as an `InterfaceDef`. |
 | `importInterface(json)` | Load an `InterfaceDef` **or** a standard JSON Schema → `InterfaceDef`. |
 | `exportPayloadSchema(def)` | Derive a draft-07 JSON Schema of the downstream payload. |
+| `EVENT_PRESETS` | The built-in calendar-event field maps (`none` / `custom_event_example_full`). |
+| `EventPosterConfigSchema` / `resolveEventFieldMap(config)` | Event counterparts of `EmailPosterConfigSchema` / `resolveFieldMap`. |
+| `CreateEventInputSchema` / `validateEventInput(input, config)` | Parse a `CreateEventInput` and run the semantic checks listed under Calendar events above — no network. |
+| `buildEventPayload(input, config)` | Resolve a logical event input + field map into the downstream JSON. |
+| `exportEventInterface` / `importEventInterface` / `exportEventPayloadSchema` | Event counterparts of the three interface helpers. |
+| `normalizeAttendees` / `normalizeDaysOfWeek` | Split, trim, and dedupe attendee addresses; lowercase weekday names. |
 
 ## HTML email templates: `email-poster/template`
 

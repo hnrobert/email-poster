@@ -4,31 +4,50 @@
 > the preset HTML **email body templates** (`card`/`code`/`welcome`/…) in
 > `email-poster/template`; see `reference.md`, "HTML email templates".
 
-For `send({ to: 'a@b.c', subject: 'Hi', body: '<b>X</b>', from: 'f@x.com' })`.
+Email presets are shown for `send({ to: 'a@b.c', subject: 'Hi', body: '<b>X</b>' })` with
+`fromAddress: 'f@x.com'` where the preset maps `from`. Optional keys appear only when you
+pass them.
 
 ## `smtogo` (default)
+
 Field map: `{ from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html' }`
+
 ```json
 { "from": "f@x.com", "to": "a@b.c", "subject": "Hi", "html": "<b>X</b>" }
 ```
-> Matches the smtogo gateway and the `sendViaPost` "smtogo" branch. Single HTML body; a `type:'text'` send throws `VALIDATION_FAILED` (no `bodyText` key).
+
+Matches the smtogo gateway and the `sendViaPost` "smtogo" branch. Single HTML body; a
+`type: 'text'` send throws `VALIDATION_FAILED` (no `bodyText` key).
 
 ## `generic`
+
 Field map: `{ from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', bodyText: 'text' }`
+
 ```json
 { "from": "f@x.com", "to": "a@b.c", "subject": "Hi", "html": "<b>X</b>" }
 ```
-With `type: 'text'` it instead emits `{ ..., "text": "<body>" }` (no `html` key). Resend-like dual-body gateways.
+
+With `type: 'text'` it instead emits `{ ..., "text": "<body>" }` (no `html` key). Resend-like
+dual-body gateways.
 
 ## `custom_send_email_example_simple` (`CustomSendEmailExampleSimple`)
+
 Field map: `{ to: 'email', subject: 'subject', body: 'content' }`
+
 ```json
 { "email": "a@b.c", "subject": "Hi", "content": "<b>X</b>" }
 ```
-> Single `body` key, so both `text` and `html` go into `content`; no `from` by default.
+
+Single `body` key, so both `text` and `html` go into `content`; no `from` by default.
 
 ## `custom_send_email_example_full` (`CustomSendEmailExampleFull`)
+
 Field map: `{ from: 'from', to: 'to', cc: 'cc', bcc: 'bcc', replyTo: 'replyTo', subject: 'subject', bodyHtml: 'html', bodyText: 'text', attachments: 'attachments', importance: 'importance', sensitivity: 'sensitivity' }`
+
+Superset of `smtogo` covering every Power Automate **Send an email (V2)** parameter. With
+`recipients: { serialize: 'semicolon' }`, `to: ['a@b.c', 'd@e.f']`, `cc`, `bcc`, `replyTo`,
+`importance: 'High'`, `sensitivity: 'Normal'`, and one attachment, it emits:
+
 ```json
 {
   "from": "f@x.com",
@@ -43,25 +62,21 @@ Field map: `{ from: 'from', to: 'to', cc: 'cc', bcc: 'bcc', replyTo: 'replyTo', 
   "sensitivity": "Normal"
 }
 ```
-> Superset of `smtogo` covering all Power Automate `Send an email (V2)` parameters. Pair with `recipients: { serialize: 'semicolon' }` for native Outlook semicolon separation.
 
-## `custom_event_example_full` (`CustomEventExampleFull` — `EventPoster`)
-Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Power Automate `Create event (V4)` fields plus optional `isOnlineMeeting` / `onlineMeetingProvider`:
+## `custom_event_example_full` (`CustomEventExampleFull`)
+
+Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Power Automate
+**Create event (V4)** fields plus optional `isOnlineMeeting` / `onlineMeetingProvider`.
+Unset fields are omitted; enums are lowercased and weekdays deduped. For the `create()` call
+in `SKILL.md`, section 4, it emits:
+
 ```json
 {
   "subject": "Weekly Sync",
   "start": "2026-12-21T14:00:00+08:00",
   "end": "2026-12-21T15:00:00+08:00",
   "timeZone": "UTC",
-  "body": "<p>Agenda</p>",
-  "location": "Room 302",
-  "requiredAttendees": "alice@x.com; bob@x.com",
-  "showAs": "busy",
-  "importance": "high",
-  "sensitivity": "normal",
-  "categories": ["Project"],
-  "isReminderOn": true,
-  "reminderMinutesBeforeStart": 15,
+  "requiredAttendees": "alice@example.com; bob@example.com",
   "recurrence": "weekly",
   "selectedDaysOfWeek": ["monday", "thursday"],
   "numberOfOccurrences": 6
@@ -69,6 +84,7 @@ Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Pow
 ```
 
 ## Custom (no preset)
+
 ```ts
 new EmailPoster({
   postUrl,
@@ -76,4 +92,5 @@ new EmailPoster({
 })
 // → { "recipient": "a@b.c", "title": "Hi", "message": "<b>X</b>", "format": "html" }
 ```
+
 With `extra: { source: 'app' }`, every payload starts with `{ "source": "app", ... }`.

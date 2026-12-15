@@ -1,6 +1,6 @@
 # email-poster
 
-> Schema-driven transactional email over HTTP POST webhooks — SMToGo, custom JSON, or any webhook gateway.
+> Schema-driven transactional email and calendar events over HTTP POST webhooks — SMToGo, Power Automate, custom JSON, or any webhook gateway.
 
 [![CI](https://github.com/hnrobert/email-poster/actions/workflows/ci.yml/badge.svg)](https://github.com/hnrobert/email-poster/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/email-poster.svg)](https://www.npmjs.com/package/email-poster)
@@ -8,9 +8,10 @@
 
 Declare how logical fields `{ to, subject, body, type }` map onto the JSON keys your
 downstream expects (or pick a preset), then **one `send()` call** validates → assembles →
-POSTs → parses the messageId. Built-in timeout, exponential-backoff retry, abort support,
-an opt-in SSRF guard, lifecycle hooks, HTML template rendering, a CLI, and thin framework
-adapters (Nuxt / NestJS / Hono).
+POSTs → parses the messageId. The same engine drives `EventPoster` for calendar events
+(Power Automate **Create event (V4)**). Built-in timeout, exponential-backoff retry, abort
+support, an opt-in SSRF guard, lifecycle hooks, HTML template rendering, a CLI, and thin
+framework adapters (Nuxt / NestJS / Hono).
 
 This consolidates the duplicated `sendViaPost` `fetch(...)` block found across services that
 relay mail through a webhook instead of speaking SMTP directly.
@@ -33,7 +34,7 @@ import { EmailPoster } from 'email-poster'
 
 const mail = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,   // your webhook
-  preset: 'smtogo',                          // 'smtogo' | 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
+  preset: 'smtogo',                          // or 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
   fromAddress: 'noreply@example.com',
   headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
 })
@@ -44,14 +45,20 @@ console.log(res.messageId, res.status)
 
 ## Presets
 
+`EmailPoster` presets — keys each may emit; optional ones appear only when you pass them:
+
 | Preset | Output JSON | Use when |
 | --- | --- | --- |
 | `smtogo` *(default)* | `{ from, to, subject, html }` | smtogo gateway / Resend-html shape |
 | `generic` | `{ from, to, subject, html \| text }` | resend-like dual-body (html/text split by `type`) |
-| `custom_send_email_example_simple` | `{ email, subject, content }` | `CustomSendEmailExampleSimple` minimal webhook trigger |
-| `custom_send_email_example_full` | `{ from, to, cc, bcc, replyTo, subject, html \| text, attachments, importance, sensitivity }` | `CustomSendEmailExampleFull` Power Automate Send Email (V2) webhook (superset of `smtogo`) |
+| `custom_send_email_example_simple` | `{ email, subject, content }` | `CustomSendEmailExampleSimple` — minimal webhook trigger |
+| `custom_send_email_example_full` | `{ from, to, cc, bcc, replyTo, subject, html \| text, attachments, importance, sensitivity }` | `CustomSendEmailExampleFull` — Power Automate Send an email (V2) webhook (superset of `smtogo`) |
 
-For calendar events (Power Automate **Create event (V4)**), see [`EventPoster`](#calendar-events-create-event-v4) (`custom_event_example_full`) and the [Power Automate setup guide](./docs/power-automate.md).
+`EventPoster` ships one preset, `custom_event_example_full` (`CustomEventExampleFull`) — see
+[Calendar events](#calendar-events-eventposter).
+
+For the Flow side, follow the [Power Automate guide](./docs/power-automate.md); ready-to-paste
+Trigger JSON Schemas and sample payloads for every preset live in [`docs/schemas/`](./docs/schemas/).
 
 ## Custom field mapping
 
@@ -201,7 +208,9 @@ configure({ postUrl: process.env.MAIL_WEBHOOK_URL!, preset: 'smtogo' }) // wins 
 await send({ to: 'a@b.c', subject: 'Hi', body: 'b' })                    // uses default poster
 ```
 
-Without `configure()`, the default poster is built lazily from `EMAIL_POSTER_*` env vars.
+Without `configure()`, the default poster is built lazily from `EMAIL_POSTER_*` env vars;
+`EventPoster.fromEnv()` reads the matching `EMAIL_POSTER_EVENT_*` set (both lists are in the
+[Agent Skill reference](./.agents/skills/email-poster/reference.md)).
 
 ## Hooks
 
@@ -218,6 +227,55 @@ new EmailPoster({
 
 `beforeSend` may return a rewritten `{ payload, headers }` (applied once before the first
 attempt). `afterSend`/`onError` are fire-and-forget; hook errors are warned, never thrown.
+
+## Calendar events (`EventPoster`)
+
+`EventPoster` (exported from `email-poster` and `email-poster/event`; browser-safe
+schema/payload helpers in `email-poster/pure`) runs the same schema-driven HTTP POST pipeline
+for calendar events — Zod validation, timeout, retries, SSRF guard, hooks, logging — covering
+all 22 parameters of Power Automate Office 365 Outlook **Create event (V4)** plus optional
+Microsoft Graph online-meeting fields.
+
+| Preset | Payload | Use when |
+| --- | --- | --- |
+| `custom_event_example_full` *(default)* | every `Create event (V4)` field, from `{ subject, start, end, timeZone }` up — emitted only when passed | Power Automate Create event (V4) webhook (`CustomEventExampleFull`) |
+
+```ts
+import { EventPoster } from 'email-poster'
+
+const calendar = new EventPoster({
+  postUrl: process.env.EVENT_WEBHOOK_URL!,
+  preset: 'custom_event_example_full', // default
+  timeZone: 'UTC',
+  headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
+})
+
+const res = await calendar.create({
+  subject: 'Architecture Review',
+  start: '2026-12-21T14:00:00+08:00', // ISO 8601; end must be after start
+  end: '2026-12-21T15:00:00+08:00',
+  location: 'Room 302',
+  requiredAttendees: ['alice@example.com', 'bob@example.com'], // joined with '; '
+  recurrence: 'weekly',
+  selectedDaysOfWeek: ['monday', 'thursday'], // lowercased + deduped
+  numberOfOccurrences: 6,
+})
+console.log(res.eventId, res.webLink)
+```
+
+`create()` validates before any network call and throws `EmailPosterError` with
+`VALIDATION_FAILED` when:
+
+- `start` / `end` are not ISO 8601 date-times, or `end` is not after `start`.
+- `isAllDay: true` spans less than 24 hours (a `Create event (V4)` requirement).
+- An attendee is not a valid email address, or the attendee count exceeds `attendees.maxLength`.
+- `recurrenceEnd` and `numberOfOccurrences` are both set, either is set without a
+  `recurrence`, or `selectedDaysOfWeek` is used with a recurrence other than `weekly`.
+- An optional `limits` cap is exceeded.
+
+Every field is listed in the [Agent Skill reference](./.agents/skills/email-poster/reference.md);
+the Flow that receives these posts is built step by step in the
+[Power Automate guide](./docs/power-automate.md).
 
 ## HTML template (optional subpath)
 
@@ -471,85 +529,37 @@ All logic, zero markup:
 Full return shapes, the SFC's props/emits/slots, and the complete `--ep-*` variable list are in the
 [Agent Skill reference](./.agents/skills/email-poster/reference.md).
 
-## Calendar events (`Create event (V4)`)
-
-`EventPoster` (exported from `email-poster` and `email-poster/event`, with browser-safe
-schema/payload helpers in `email-poster/pure`) brings the same schema-driven HTTP POST
-reliability (Zod validation, timeout, retries, SSRF guard, hooks, logging) to calendar
-event creation — covering all 22 parameters of Power Automate Office 365 Outlook
-**Create event (V4)** plus optional Microsoft Graph online-meeting fields via the
-`custom_event_example_full` (`CustomEventExampleFull`) preset.
-
-```ts
-import { EventPoster } from 'email-poster'
-
-const calendar = new EventPoster({
-  postUrl: process.env.EVENT_WEBHOOK_URL!,
-  preset: 'custom_event_example_full', // default
-  timeZone: 'UTC',
-  headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
-})
-
-const res = await calendar.create({
-  subject: 'Architecture Review',
-  start: '2026-12-21T14:00:00+08:00',
-  end: '2026-12-21T15:00:00+08:00',
-  body: '<p>Discuss Power Automate webhook integration.</p>',
-  location: 'Room 302',
-  requiredAttendees: ['alice@example.com', 'bob@example.com'],
-  optionalAttendees: ['pm@example.com'],
-  resourceAttendees: ['room302@example.com'],
-  showAs: 'busy',
-  importance: 'high',
-  sensitivity: 'normal',
-  categories: ['Project'],
-  isReminderOn: true,
-  reminderMinutesBeforeStart: 15,
-  recurrence: 'weekly',
-  selectedDaysOfWeek: ['monday', 'thursday'],
-  numberOfOccurrences: 6,
-})
-console.log(res.eventId, res.webLink)
-```
-
-See [docs/power-automate.md](./docs/power-automate.md) for the complete Power Automate
-HTTP POST Webhook & Schema configuration guide, and [`docs/schemas/`](./docs/schemas/) for
-ready-to-paste Trigger JSON Schemas (`custom-send-email-example-simple.schema.json`,
-`custom-send-email-example-full.schema.json`, `custom-event-example-full.schema.json`) and
-sample payloads.
-
 ## CLI
 
 ```bash
+# send — validate + assemble + POST an email (drop --dry-run to actually send):
 npx email-poster send --dry-run --json --preset custom_send_email_example_simple --url https://x.com \
   --to a@b.c --subject Hi --body Hello --header "Authorization: Bearer tok"
-
 npx email-poster send --dry-run --preset custom_send_email_example_full --serialize semicolon \
   --url https://x.com --to a@b.c --to b@b.c --cc c@b.c --subject Hi --body "<b>Hi</b>" \
   --importance High --attach report.pdf=./report.pdf
 
+# event — validate + assemble + POST a calendar event:
 npx email-poster event --dry-run --preset custom_event_example_full --url https://x.com \
   --subject "Weekly Sync" --start 2026-12-21T14:00:00+08:00 --end 2026-12-21T15:00:00+08:00 \
   --required a@b.c --recurrence weekly --day monday --occurrences 6
+npx email-poster event --print-schema   # draft-07 JSON Schema for the Power Automate trigger
 
-# Print the draft-07 JSON Schema ready to paste into Power Automate's HTTP trigger:
-npx email-poster event --print-schema
+# test — send the built-in themed test email (monochrome, light + dark):
+npx email-poster test --to a@b.c --preset custom_send_email_example_simple --url https://x.com
+npx email-poster test --dry-run --to a@b.c   # print its HTML, no webhook needed
 
 echo "Hello" | npx email-poster send --preset smtogo --url https://x.com \
   --to a@b.c --subject Hi --body-stdin
 
-# Quick connectivity check: send the built-in themed test email (monochrome,
-# light + dark) — or --dry-run to print its HTML without any webhook wired up:
-npx email-poster test --to a@b.c --preset custom_send_email_example_simple --url https://x.com
-npx email-poster test --dry-run --to a@b.c
-
 npx email-poster validate --config .email-posterrc.json
-
 npx email-poster install-skill all   # install the bundled Agent Skill for every agent
 ```
 
 Run `npx email-poster --help` for the full flag list.
-Config precedence (`send`, `test`): `.email-posterrc.json` < `EMAIL_POSTER_*` env < `--config <file>` < flags.
+
+Config precedence — `send` / `test`: `.email-posterrc.json` < `EMAIL_POSTER_*` env <
+`--config <file>` < flags; `event`: `EMAIL_POSTER_EVENT_*` env < `--config <file>` < flags.
 
 > **npx caches.** A bare `npx email-poster` sticks to the first version it ever resolved on
 > your machine (and inside a project it runs that project's installed version). For the
@@ -571,7 +581,9 @@ import { createMailRoute } from 'email-poster/adapters/hono'
 app.post('/mail', createMailRoute(poster))
 ```
 
-See the [`.agents/skills/email-poster/`](./.agents/skills/email-poster) directory for an
+Runnable examples — minimal send, custom fields, each adapter, the full Send Email and
+Create Event shapes — live in [`docs/examples/`](./docs/examples/). See the
+[`.agents/skills/email-poster/`](./.agents/skills/email-poster) directory for an
 [Agent Skill](https://agentskills.io) with a preset decision tree, full reference, and
 copy-paste framework wiring.
 
