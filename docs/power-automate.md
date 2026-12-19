@@ -169,7 +169,7 @@ Add **Control → Condition** (rationale in [Section 4.1](#41-securing-an-anyone
 Rename the action to `MapAttachments` first (click its title bar `…` → **Rename**) — later
 expressions reference this exact name.
 
-- **From:** `coalesce(triggerBody()?['attachments'], createArray())`
+- **From:** `coalesce(triggerBody()?['attachments'], json('[]'))`
 - **Map (Key → Value expression):**
    - `Name` → `coalesce(item()?['filename'], item()?['Name'], item()?['name'])`
    - `ContentBytes` → `base64ToBinary(coalesce(item()?['content'], item()?['ContentBytes'], item()?['contentBytes']))`
@@ -200,7 +200,7 @@ Open all **Advanced parameters** and enter the following expressions:
 | **Reply To** | `if(empty(triggerBody()?['replyTo']), null, replace(triggerBody()?['replyTo'], ',', ';'))` | Semicolon-separated |
 | **Importance** | `coalesce(triggerBody()?['importance'], 'Normal')` | `Low` \| `Normal` \| `High` |
 | **Sensitivity** | `if(empty(triggerBody()?['sensitivity']), null, triggerBody()?['sensitivity'])` | Classic enum or tenant Purview label GUID |
-| **Attachments** | `if(equals(length(body('MapAttachments')), 0), null, body('MapAttachments'))` | Click **T** (array mode) first; `null` when empty avoids `"Attachment Name cannot be null or empty"` |
+| **Attachments** | `body('MapAttachments')` | Click **T** (array mode) first. |
 
 > **Shared Mailbox variant:** If you send from an M365 Shared Mailbox rather than Send As,
 > swap Step 4 to **Send an email from a shared mailbox (V2)** (`SharedMailboxSendEmailV2`).
@@ -521,7 +521,10 @@ or 3-letter abbreviations (`CST`, `PST`, `GMT`). Two reliable approaches:
 | --- | --- | --- |
 | `TriggerInputSchemaMismatch` (400) | Schema Validation is On and a field is `null` or wrong type | Omit optional keys instead of sending `null`; check integer vs string types |
 | `InvalidTemplate: 'empty' expects object, array or string` | Called `empty(...)` on a `boolean` or `integer` field | Replace with `equals(triggerBody()?['...'], null)` or `coalesce(...)` |
-| `Parameter 'Attachment Name' cannot be null or empty` | Passed `[]` or `{}` to `Attachments` instead of `null`, or forgot array mode | Switch `Attachments` to `T` mode and use `if(equals(length(body('MapAttachments')), 0), null, body('MapAttachments'))` |
+| `'createArray' expects a comma separated list of parameters … invoked with no parameters` | Used `createArray()` as the empty-array fallback in `From` | Use `json('[]')` instead — `createArray()` needs at least one argument |
+| `'from' property value in the 'select' action inputs is of type 'String'` | A stray character (usually a trailing line break) sits after the expression block in `MapAttachments` **From**, so the field is stored as a string — Peek code shows `"from": "@coalesce(…)\n"` | Put the cursor after the expression block and delete the empty line, so it is the last thing in the box; Peek code must show `"from": "@coalesce(…)"` with nothing after it |
+| `Bad Request - Attachments must be an array` | Passed `null` to `Attachments` with an expression such as `if(equals(length(…), 0), null, …)` | Pass `body('MapAttachments')` — an empty array, never `null` |
+| `Parameter 'Attachment Name' cannot be null or empty` | An element of the `Attachments` array has no `Name`, or the field is not in array mode | Make sure `MapAttachments` emits `Name` for every item and the field is in `T` mode |
 | Attached PDF / image arrives blank or corrupted | Passed raw base64 string into `ContentBytes`, or kept `data:*;base64,` prefix | Wrap with `base64ToBinary(...)` in `Select` and send pure base64 |
 | Multiple recipients rejected / sent as one broken address | Recipients separated by commas `,` instead of semicolons `;` | Set `recipients: { serialize: 'semicolon' }` in `email-poster` and/or use `replace(..., ',', ';')` in Flow |
 | `duration of an event marked as all day must be 24 hrs` | `isAllDay: true` with `end - start < 24h` | Use midnight-to-midnight spanning ≥ 24h (e.g. `2026-12-21T00:00:00` → `2026-12-22T00:00:00`) |
