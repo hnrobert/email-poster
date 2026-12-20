@@ -40,9 +40,9 @@ Manual copy: `cp -R node_modules/email-poster/.agents/skills/email-poster ~/.cla
 | --- | --- | --- |
 | smtogo gateway / Resend-html shape | `smtogo` (default) | `{ from, to, subject, html }` |
 | resend-like dual-body gateway | `generic` | `{ from, to, subject, html, text }` |
-| minimal custom trigger (`CustomSendEmailExampleSimple`) | `custom_send_email_example_simple` | `{ email, subject, content }` |
-| Power Automate **Send an email (V2)** webhook (`CustomSendEmailExampleFull`) | `custom_send_email_example_full` | `{ from, to, cc, bcc, replyTo, subject, html, text, attachments, importance, sensitivity }` |
-| Power Automate **Create event (V4)** webhook (`CustomEventExampleFull`) — use `EventPoster` | `custom_event_example_full` | all 22 `Create event (V4)` fields + `isOnlineMeeting`, `onlineMeetingProvider` |
+| minimal custom trigger (`Email Poster · Send Email (Simple)`) | `email_poster_send_email_simple` | `{ email, subject, content }` |
+| Power Automate **Send an email (V2)** webhook (`Email Poster · Send Email (Full)`) | `email_poster_send_email_full` | `{ from, to, cc, bcc, replyTo, subject, html, text, attachments, importance, sensitivity }` |
+| Power Automate **Create event (V4)** webhook (`Email Poster · Create Event`) — use `EventPoster` | `email_poster_create_event_full` | all 22 `Create event (V4)` fields + `isOnlineMeeting`, `onlineMeetingProvider` |
 | Anything else | omit `preset`, declare `fields` | fully custom |
 
 If none fit, declare a custom field map — see `presets.md` for the exact JSON each preset emits.
@@ -54,7 +54,7 @@ import { EmailPoster } from 'email-poster'
 
 const mail = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,     // the webhook
-  preset: 'smtogo',                            // or 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
+  preset: 'smtogo',                            // or 'generic' | 'email_poster_send_email_simple' | 'email_poster_send_email_full'
   fromAddress: 'noreply@example.com',          // default From
 })
 
@@ -84,7 +84,7 @@ import { EventPoster } from 'email-poster'
 
 const calendar = new EventPoster({
   postUrl: process.env.EVENT_WEBHOOK_URL!,
-  preset: 'custom_event_example_full', // default
+  preset: 'email_poster_create_event_full', // default
   timeZone: 'UTC',                      // default; input.timeZone overrides
 })
 
@@ -107,7 +107,7 @@ const res = await calendar.create({
 To POST into a Power Automate flow, point `postUrl` at the flow's **HTTP POST URL** — the URL itself is signed and is the only credential needed, so no `Authorization` header is required. Flow-side rules the caller relies on:
 
 - Recipients and attendees arrive `;`-separated when `recipients.serialize` / `attendees.serialize` is `'semicolon'` (the default for events); a flow that applies `replace(…, ',', ';')` accepts either.
-- For `custom_send_email_example_full`, attachments are `{ filename, content }` with base64 `content` — the flow must wrap them with `base64ToBinary()` into `{ Name, ContentBytes }` before **Send an email (V2)**.
+- For `email_poster_send_email_full`, attachments are `{ filename, content }` with base64 `content` — the flow must wrap them with `base64ToBinary()` into `{ Name, ContentBytes }` before **Send an email (V2)**.
 - **Send an email (V2)** returns no message id, so have the flow respond `200 { ok, messageId }` (echo `workflow()?['run']?['name']`). **Create event (V4)** returns the event — respond `201 { ok, id, webLink, … }`.
 - Generate the trigger's Request Body JSON Schema with the CLI instead of hand-writing it: `npx email-poster event --print-schema`, or `npx email-poster export-interface --config <cfg> --json-schema` for any email config.
 
@@ -128,7 +128,7 @@ The step-by-step Flow guide (trigger setup, every action expression, Teams onlin
 
 ## 8. Visual field-map editor (`email-poster/vue`)
 
-A restyle-able Vue editor for the `fields` map — drop into admin UIs so operators map fields visually instead of editing JSON: a **post-schemas library** (switch / add / rename / delete; editing the active schema updates it), 15 grouped field rows with live body-XOR, a live downstream-payload preview, detect-from-sample, and import/export (InterfaceDef JSON or JSON Schema). Ships a ready `<MailInterfaceEditor>` SFC and headless composables (`useMailInterfaceEditor()`, `useSchemaStore()` + `DEFAULT_SCHEMAS`, `useSchemaEditorBinding()`). Schemas persist to `localStorage` by default and seed, on first use, from the built-in presets (SMToGo / Resend-like / CustomSendEmailExampleSimple / CustomSendEmailExampleFull / Blank); importing the seed is opt-in (`defaults: DEFAULT_SCHEMAS`). Browser-safe (depends only on `vue` + `email-poster/pure`). Requires Vue ≥ 3.4 and `vite.optimizeDeps.exclude: ['email-poster']` (the SFC ships as `.vue` source). See `reference.md` for the full props / emits / slots / composable / `--ep-*` CSS-variable API.
+A restyle-able Vue editor for the `fields` map — drop into admin UIs so operators map fields visually instead of editing JSON: a **post-schemas library** (switch / add / rename / delete; editing the active schema updates it), 15 grouped field rows with live body-XOR, a live downstream-payload preview, detect-from-sample, and import/export (InterfaceDef JSON or JSON Schema). Ships a ready `<MailInterfaceEditor>` SFC and headless composables (`useMailInterfaceEditor()`, `useSchemaStore()` + `DEFAULT_SCHEMAS`, `useSchemaEditorBinding()`). Schemas persist to `localStorage` by default and seed, on first use, from the built-in presets (SMToGo / Resend-like / Email Poster · Send Email (Simple) / Email Poster · Send Email (Full) / Blank); importing the seed is opt-in (`defaults: DEFAULT_SCHEMAS`). Browser-safe (depends only on `vue` + `email-poster/pure`). Requires Vue ≥ 3.4 and `vite.optimizeDeps.exclude: ['email-poster']` (the SFC ships as `.vue` source). See `reference.md` for the full props / emits / slots / composable / `--ep-*` CSS-variable API.
 
 ## Common pitfalls
 

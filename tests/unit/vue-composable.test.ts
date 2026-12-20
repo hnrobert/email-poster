@@ -40,17 +40,17 @@ describe('useMailInterfaceEditor', () => {
     expect(c.activePreset.value).toBeNull()
   })
 
-  it('applyPreset covers none / generic / custom_send_email_example_simple / custom_send_email_example_full', () => {
+  it('applyPreset covers none / generic / email_poster_send_email_simple / email_poster_send_email_full', () => {
     const c = useMailInterfaceEditor({})
     c.applyPreset('none')
     expect(c.fields.value).toEqual({})
     expect(c.activePreset.value).toBe('none')
     c.applyPreset('generic')
     expect(c.activePreset.value).toBe('generic')
-    c.applyPreset('custom_send_email_example_simple')
-    expect(c.activePreset.value).toBe('custom_send_email_example_simple')
-    c.applyPreset('custom_send_email_example_full')
-    expect(c.activePreset.value).toBe('custom_send_email_example_full')
+    c.applyPreset('email_poster_send_email_simple')
+    expect(c.activePreset.value).toBe('email_poster_send_email_simple')
+    c.applyPreset('email_poster_send_email_full')
+    expect(c.activePreset.value).toBe('email_poster_send_email_full')
   })
 
   it('resyncs the working copy when the source ref changes externally', async () => {

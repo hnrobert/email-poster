@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import {
   EVENT_PRESETS,
+  EVENT_PRESET_ALIASES,
   EventFieldMapSchema,
   resolveEventFieldMap,
   type EventFieldMap,
+  type EventPresetName,
   type EventPosterConfig,
   type EventPosterConfigInput,
 } from './config'
@@ -37,9 +39,9 @@ export type ImportedEventInterface = {
 export function exportEventInterface(
   config: Partial<EventPosterConfigInput> = {},
 ): EventInterfaceDef {
-  const preset = config.preset
+  const preset = config.preset ? EVENT_PRESET_ALIASES[config.preset] ?? config.preset : undefined
   const effective: EventFieldMap = {
-    ...(preset ? EVENT_PRESETS[preset] : EVENT_PRESETS.custom_event_example_full),
+    ...(preset ? EVENT_PRESETS[preset as EventPresetName] : EVENT_PRESETS.email_poster_create_event_full),
     ...(config.fields ?? {}),
   }
   return {
@@ -87,9 +89,12 @@ export function exportEventPayloadSchema(
     if (cfg.attendees?.serialize) attendeeMode = cfg.attendees.serialize
   } else {
     const partial = def as Partial<EventPosterConfigInput>
-    const base = partial.preset
-      ? EVENT_PRESETS[partial.preset]
-      : EVENT_PRESETS.custom_event_example_full
+    const preset = partial.preset
+      ? (EVENT_PRESET_ALIASES[partial.preset] ?? partial.preset)
+      : undefined
+    const base = preset
+      ? EVENT_PRESETS[preset as EventPresetName]
+      : EVENT_PRESETS.email_poster_create_event_full
     fm = { ...base, ...(partial.fields ?? {}) }
     if (partial.attendees?.serialize) attendeeMode = partial.attendees.serialize
   }

@@ -26,7 +26,7 @@ import { EmailPoster } from 'email-poster'
 
 const mail = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,   // your webhook
-  preset: 'smtogo',                          // or 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
+  preset: 'smtogo',                          // or 'generic' | 'email_poster_send_email_simple' | 'email_poster_send_email_full'
   fromAddress: 'noreply@example.com',
 })
 
@@ -42,10 +42,12 @@ console.log(res.messageId, res.status)
 | --- | --- | --- |
 | `smtogo` *(default)* | `{ from, to, subject, html }` | smtogo gateway / Resend-html shape |
 | `generic` | `{ from, to, subject, html \| text }` | resend-like dual-body (html/text split by `type`) |
-| `custom_send_email_example_simple` | `{ email, subject, content }` | `CustomSendEmailExampleSimple` — minimal webhook trigger |
-| `custom_send_email_example_full` | `{ from, to, cc, bcc, replyTo, subject, html \| text, attachments, importance, sensitivity }` | `CustomSendEmailExampleFull` — Power Automate Send an email (V2) webhook (superset of `smtogo`) |
+| `email_poster_send_email_simple` | `{ email, subject, content }` | `Email Poster · Send Email (Simple)` — minimal webhook trigger |
+| `email_poster_send_email_full` | `{ from, to, cc, bcc, replyTo, subject, html \| text, attachments, importance, sensitivity }` | `Email Poster · Send Email (Full)` — Power Automate Send an email (V2) webhook (superset of `smtogo`) |
 
-`EventPoster` ships one preset, `custom_event_example_full` (`CustomEventExampleFull`) — see [Calendar events](#calendar-events-eventposter).
+`EventPoster` ships one preset, `email_poster_create_event_full` (`Email Poster · Create Event`) — see [Calendar events](#calendar-events-eventposter).
+
+The Email Poster presets were renamed; the previous ids are deprecated aliases that still work and resolve to the same field maps: `custom_send_email_example_simple` → `email_poster_send_email_simple`, `custom_send_email_example_full` → `email_poster_send_email_full`, `custom_event_example_full` → `email_poster_create_event_full`.
 
 For the Flow side, follow the [Power Automate guide](./docs/power-automate.md); ready-to-paste Trigger JSON Schemas and sample payloads for every preset live in [`docs/schemas/`](./docs/schemas/).
 
@@ -205,14 +207,14 @@ new EmailPoster({
 
 | Preset | Payload | Use when |
 | --- | --- | --- |
-| `custom_event_example_full` *(default)* | every `Create event (V4)` field, from `{ subject, start, end, timeZone }` up — emitted only when passed | Power Automate Create event (V4) webhook (`CustomEventExampleFull`) |
+| `email_poster_create_event_full` *(default)* | every `Create event (V4)` field, from `{ subject, start, end, timeZone }` up — emitted only when passed | Power Automate Create event (V4) webhook (`Email Poster · Create Event`) |
 
 ```ts
 import { EventPoster } from 'email-poster'
 
 const calendar = new EventPoster({
   postUrl: process.env.EVENT_WEBHOOK_URL!,
-  preset: 'custom_event_example_full', // default
+  preset: 'email_poster_create_event_full', // default
   timeZone: 'UTC',
 })
 
@@ -364,7 +366,7 @@ A **post schema** is a named `FieldMap` — a saved mapping of logical email fie
 
 By default the editor shows a **schema manager** above the field rows — a list of named field maps the operator can switch between, add to, rename, and delete. Editing the fields of the active schema writes back to it automatically (so a schema stays in sync with what you last edited).
 
-**The consuming application owns schema storage** — not the browser. Persistence goes through a `storage` adapter the consumer provides, and the package ships a localStorage adapter as a ready-made default. For a server app the intended pattern is a **custom adapter that loads/saves against your own backend** (database / API), so schemas are shared across operators and survive a browser switch rather than living in one browser's `localStorage`. The library seeds, the first time only, from the package's built-ins (`SMToGo` / `Resend-like` / `CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) — the same shapes as the presets — unless the consumer opts out.
+**The consuming application owns schema storage** — not the browser. Persistence goes through a `storage` adapter the consumer provides, and the package ships a localStorage adapter as a ready-made default. For a server app the intended pattern is a **custom adapter that loads/saves against your own backend** (database / API), so schemas are shared across operators and survive a browser switch rather than living in one browser's `localStorage`. The library seeds, the first time only, from the package's built-ins (`SMToGo` / `Resend-like` / `Email Poster · Send Email (Simple)` / `Email Poster · Send Email (Full)` / `Blank`) — the same shapes as the presets — unless the consumer opts out.
 
 ```vue
 <MailInterfaceEditor v-model="fieldMap" :disabled="saving" />
@@ -435,20 +437,20 @@ Full return shapes, the SFC's props/emits/slots, and the complete `--ep-*` varia
 
 ```bash
 # send — validate + assemble + POST an email (drop --dry-run to actually send):
-npx email-poster send --dry-run --json --preset custom_send_email_example_simple --url https://x.com \
+npx email-poster send --dry-run --json --preset email_poster_send_email_simple --url https://x.com \
   --to a@b.c --subject Hi --body Hello
-npx email-poster send --dry-run --preset custom_send_email_example_full --serialize semicolon \
+npx email-poster send --dry-run --preset email_poster_send_email_full --serialize semicolon \
   --url https://x.com --to a@b.c --to b@b.c --cc c@b.c --subject Hi --body "<b>Hi</b>" \
   --importance High --attach report.pdf=./report.pdf
 
 # event — validate + assemble + POST a calendar event:
-npx email-poster event --dry-run --preset custom_event_example_full --url https://x.com \
+npx email-poster event --dry-run --preset email_poster_create_event_full --url https://x.com \
   --subject "Weekly Sync" --start 2026-12-21T14:00:00+08:00 --end 2026-12-21T15:00:00+08:00 \
   --required a@b.c --recurrence weekly --day monday --occurrences 6
 npx email-poster event --print-schema   # draft-07 JSON Schema for the Power Automate trigger
 
 # test — send the built-in themed test email (monochrome, light + dark):
-npx email-poster test --to a@b.c --preset custom_send_email_example_simple --url https://x.com
+npx email-poster test --to a@b.c --preset email_poster_send_email_simple --url https://x.com
 npx email-poster test --dry-run --to a@b.c   # print its HTML, no webhook needed
 
 echo "Hello" | npx email-poster send --preset smtogo --url https://x.com \

@@ -84,7 +84,7 @@ export async function buildEventPoster(flags: {
 /** `email-poster event` — validate + assemble + POST a calendar event (Create Event V4). */
 export async function runEvent(flags: EventFlags): Promise<number> {
   if (flags.printSchema) {
-    const preset = (flags.preset ?? 'custom_event_example_full') as EventPresetName
+    const preset = (flags.preset ?? 'email_poster_create_event_full') as EventPresetName
     const schema = exportEventPayloadSchema({ preset })
     console.log(JSON.stringify(schema, null, 2))
     return 0
@@ -162,7 +162,7 @@ export async function runEvent(flags: EventFlags): Promise<number> {
   if (flags.verbose) {
     const cfg = poster.config
     debug(`target url: ${cfg.postUrl}`)
-    debug(`preset: ${cfg.preset ?? 'custom_event_example_full'}`)
+    debug(`preset: ${cfg.preset ?? 'email_poster_create_event_full'}`)
     debug(`timeout: ${cfg.timeoutMs}ms`)
     debug(`field map: ${JSON.stringify(fieldMap)}`)
     debug(

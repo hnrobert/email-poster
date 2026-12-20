@@ -39,8 +39,8 @@ export type FieldMap = z.infer<typeof FieldMapSchema>
 
 /**
  * Built-in payload presets.
- * - `custom_send_email_example_simple`: minimal Power Automate / custom webhook shape
- * - `custom_send_email_example_full`: full Power Automate `Send an email (V2)` shape (extends `smtogo`)
+ * - `email_poster_send_email_simple`: minimal Power Automate / custom webhook shape
+ * - `email_poster_send_email_full`: full Power Automate `Send an email (V2)` shape (extends `smtogo`)
  */
 export const PRESETS = {
   /**
@@ -53,10 +53,10 @@ export const PRESETS = {
   smtogo: { from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html' },
   /** Resend-like relay: { from, to, subject, html, text }. */
   generic: { from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', bodyText: 'text' },
-  /** CustomSendEmailExampleSimple trigger shape: { email, subject, content }. */
-  custom_send_email_example_simple: { to: 'email', subject: 'subject', body: 'content' },
-  /** CustomSendEmailExampleFull trigger shape: full Power Automate Send Email (V2) superset of smtogo. */
-  custom_send_email_example_full: {
+  /** Email Poster · Send Email (Simple) trigger shape: { email, subject, content }. */
+  email_poster_send_email_simple: { to: 'email', subject: 'subject', body: 'content' },
+  /** Email Poster · Send Email (Full) trigger shape: full Power Automate Send Email (V2) superset of smtogo. */
+  email_poster_send_email_full: {
     from: 'from',
     to: 'to',
     cc: 'cc',
@@ -72,6 +72,12 @@ export const PRESETS = {
 } as const satisfies Record<string, FieldMap>
 
 export type PresetName = keyof typeof PRESETS
+
+/** Preset ids from before the Email Poster rename. Deprecated, but still accepted. */
+export const PRESET_ALIASES: Record<string, PresetName> = {
+  custom_send_email_example_simple: 'email_poster_send_email_simple',
+  custom_send_email_example_full: 'email_poster_send_email_full',
+}
 
 export const RetryConfigSchema = z.object({
   /** Status codes that trigger a retry. Network errors and timeouts are always retried. */
@@ -101,15 +107,11 @@ export type UrlGuardConfig = z.infer<typeof UrlGuardSchema>
 export const EmailPosterConfigSchema = z.object({
   /** Downstream webhook URL. */
   postUrl: z.string().url(),
-  /** Select a built-in field-map preset. Overridden/extended by `fields`. */
+  /** Select a built-in field-map preset. Overridden/extended by `fields`. Deprecated alias ids in `PRESET_ALIASES` are accepted and normalized. */
   preset: z
-    .enum([
-      'none',
-      'smtogo',
-      'generic',
-      'custom_send_email_example_simple',
-      'custom_send_email_example_full',
-    ])
+    .string()
+    .transform((v) => PRESET_ALIASES[v] ?? v)
+    .pipe(z.enum(['none', 'smtogo', 'generic', 'email_poster_send_email_simple', 'email_poster_send_email_full']))
     .optional(),
   /** Override or extend the chosen preset's field map. */
   fields: FieldMapSchema.optional(),

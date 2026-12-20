@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "CustomSendEmailExampleSimple",
-  "description": "Power Automate HTTP POST Trigger JSON Schema for minimal Send an email (V2) relay (matches email-poster preset: custom_send_email_example_simple).",
+  "title": "Email Poster · Send Email (Simple)",
+  "description": "Power Automate HTTP POST Trigger JSON Schema for minimal Send an email (V2) relay (matches email-poster preset: email_poster_send_email_simple).",
   "type": "object",
   "properties": {
     "email": {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { EmailPosterConfigSchema, PRESETS, resolveFieldMap } from '../../src/config'
+import { EmailPosterConfigSchema, PRESETS, PRESET_ALIASES, resolveFieldMap } from '../../src/config'
 
 describe('EmailPosterConfigSchema', () => {
   it('applies defaults', () => {
@@ -50,5 +50,19 @@ describe('resolveFieldMap', () => {
     const fm = resolveFieldMap(c)
     expect(fm.to).toBe('email')
     expect(fm.from).toBe('from')
+  })
+
+  it('normalizes deprecated preset aliases to the Email Poster presets', () => {
+    for (const [alias, canonical] of Object.entries(PRESET_ALIASES)) {
+      const c = EmailPosterConfigSchema.parse({ postUrl: 'https://x.com', preset: alias })
+      expect(c.preset).toBe(canonical)
+      expect(resolveFieldMap(c)).toEqual(PRESETS[canonical as keyof typeof PRESETS])
+    }
+  })
+
+  it('still rejects an unknown preset id', () => {
+    expect(() =>
+      EmailPosterConfigSchema.parse({ postUrl: 'https://x.com', preset: 'not_a_preset' }),
+    ).toThrow()
   })
 })

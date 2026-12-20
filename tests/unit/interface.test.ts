@@ -36,8 +36,8 @@ describe('exportInterface / importInterface round-trip', () => {
   it('presets round-trip losslessly', () => {
     expectRoundTrip({ preset: 'smtogo' })
     expectRoundTrip({ preset: 'generic' })
-    expectRoundTrip({ preset: 'custom_send_email_example_simple' })
-    expectRoundTrip({ preset: 'custom_send_email_example_full' })
+    expectRoundTrip({ preset: 'email_poster_send_email_simple' })
+    expectRoundTrip({ preset: 'email_poster_send_email_full' })
   })
 
   it('explicit none + custom map round-trips', () => {
@@ -80,14 +80,14 @@ describe('exportInterface / importInterface round-trip', () => {
   })
 
   it('exportInterface accepts a partial (input) config', () => {
-    const def = exportInterface({ preset: 'custom_send_email_example_simple' })
+    const def = exportInterface({ preset: 'email_poster_send_email_simple' })
     expect(def.fields).toEqual({ to: 'email', subject: 'subject', body: 'content' })
   })
 
   it('exportInterface / importInterface preserves semicolon recipient serialization', () => {
     const parsed = EmailPosterConfigSchema.parse({
       postUrl: 'https://x.com',
-      preset: 'custom_send_email_example_full',
+      preset: 'email_poster_send_email_full',
       recipients: { serialize: 'semicolon' },
     })
     const reimported = importInterface(exportInterface(parsed))
@@ -150,12 +150,12 @@ describe('detectInterface', () => {
     })
   })
 
-  it('detects the custom_send_email_example_simple trigger shape', () => {
+  it('detects the email_poster_send_email_simple trigger shape', () => {
     const def = detectInterface({ email: 'c@d', subject: 'S', content: 'x' })
     expect(def.fields).toEqual({ to: 'email', subject: 'subject', body: 'content' })
   })
 
-  it('detects the custom_send_email_example_full trigger shape', () => {
+  it('detects the email_poster_send_email_full trigger shape', () => {
     const def = detectInterface({
       from: 'f@x.com',
       to: 'a@b.c',

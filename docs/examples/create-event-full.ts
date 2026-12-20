@@ -1,6 +1,6 @@
 /**
  * Full Power Automate Create Event (V4) example using `EventPoster` and
- * `custom_event_example_full`.
+ * `email_poster_create_event_full`.
  * Run: npx tsx docs/examples/create-event-full.ts
  */
 import { EventPoster } from '../../src/index'
@@ -8,7 +8,7 @@ import { EventPoster } from '../../src/index'
 async function main(): Promise<void> {
   const calendar = new EventPoster({
     postUrl: process.env.EVENT_WEBHOOK_URL ?? 'https://httpbin.org/post',
-    preset: 'custom_event_example_full',
+    preset: 'email_poster_create_event_full',
     timeZone: 'UTC',
   })
 

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "CustomEventExampleFull",
-  "description": "Power Automate HTTP POST Trigger JSON Schema covering all 22 Office 365 Outlook Create event (V4) parameters plus optional Microsoft Graph online-meeting fields (matches email-poster EventPoster preset: custom_event_example_full).",
+  "title": "Email Poster · Create Event",
+  "description": "Power Automate HTTP POST Trigger JSON Schema covering all 22 Office 365 Outlook Create event (V4) parameters plus optional Microsoft Graph online-meeting fields (matches email-poster EventPoster preset: email_poster_create_event_full).",
   "type": "object",
   "properties": {
     "calendarId": {

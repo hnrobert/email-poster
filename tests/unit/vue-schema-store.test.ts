@@ -30,8 +30,8 @@ describe('useSchemaStore', () => {
     expect(DEFAULT_SCHEMAS.map((t) => t.id)).toEqual([
       'smtogo',
       'generic',
-      'custom_send_email_example_simple',
-      'custom_send_email_example_full',
+      'email_poster_send_email_simple',
+      'email_poster_send_email_full',
       'blank',
     ])
     const find = (id: string) => DEFAULT_SCHEMAS.find((t) => t.id === id)!
@@ -42,14 +42,14 @@ describe('useSchemaStore', () => {
       subject: 'subject',
       bodyHtml: 'html',
     })
-    expect(find('custom_send_email_example_simple').name).toBe('CustomSendEmailExampleSimple')
-    expect(find('custom_send_email_example_simple').fields).toEqual({
+    expect(find('email_poster_send_email_simple').name).toBe('Email Poster · Send Email (Simple)')
+    expect(find('email_poster_send_email_simple').fields).toEqual({
       to: 'email',
       subject: 'subject',
       body: 'content',
     })
-    expect(find('custom_send_email_example_full').name).toBe('CustomSendEmailExampleFull')
-    expect(find('custom_send_email_example_full').fields).toMatchObject({
+    expect(find('email_poster_send_email_full').name).toBe('Email Poster · Send Email (Full)')
+    expect(find('email_poster_send_email_full').fields).toMatchObject({
       from: 'from',
       to: 'to',
       cc: 'cc',
@@ -126,8 +126,8 @@ describe('useSchemaStore', () => {
     s.deleteSchema('smtogo')
     expect(s.schemas.value.map((t) => t.id)).toEqual([
       'generic',
-      'custom_send_email_example_simple',
-      'custom_send_email_example_full',
+      'email_poster_send_email_simple',
+      'email_poster_send_email_full',
       'blank',
     ])
     expect(s.activeId.value).toBe('generic')
@@ -144,7 +144,7 @@ describe('useSchemaStore', () => {
 
   it('updateSchemaFields + setActiveFields write back to the right schema', () => {
     const s = useSchemaStore({ storage: false, defaults: DEFAULT_SCHEMAS })
-    s.selectSchema('custom_send_email_example_simple')
+    s.selectSchema('email_poster_send_email_simple')
     const next: FieldMap = { to: 'email', subject: 'subject', body: 'content', from: 'from' }
     s.setActiveFields(next)
     expect(s.activeFields.value).toEqual(next)
@@ -163,7 +163,7 @@ describe('useSchemaStore', () => {
 
   it('duplicateSchema clones fields under a new id and selects it', () => {
     const s = useSchemaStore({ storage: false, defaults: DEFAULT_SCHEMAS })
-    const newId = s.duplicateSchema('custom_send_email_example_simple', 'Custom (copy)')
+    const newId = s.duplicateSchema('email_poster_send_email_simple', 'Custom (copy)')
     expect(newId).not.toBeNull()
     expect(s.activeId.value).toBe(newId)
     expect(s.activeFields.value).toEqual(DEFAULT_SCHEMAS[2]!.fields)
@@ -201,9 +201,9 @@ describe('useSchemaStore', () => {
     const s1 = useSchemaStore({
       storage: false,
       defaults: DEFAULT_SCHEMAS,
-      initialActiveId: 'custom_send_email_example_simple',
+      initialActiveId: 'email_poster_send_email_simple',
     })
-    expect(s1.activeId.value).toBe('custom_send_email_example_simple')
+    expect(s1.activeId.value).toBe('email_poster_send_email_simple')
     const s2 = useSchemaStore({
       storage: false,
       defaults: DEFAULT_SCHEMAS,

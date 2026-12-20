@@ -66,22 +66,22 @@ describe('EmailPoster.send (e2e, mocked fetch)', () => {
     expect(lastHeaders()['Authorization']).toBe('Bearer t')
   })
 
-  it('posts custom_send_email_example_simple payload, synthesizes messageId when no id', async () => {
+  it('posts email_poster_send_email_simple payload, synthesizes messageId when no id', async () => {
     fetchMock.mockResolvedValue(jsonRes({ ok: true }))
     const mail = new EmailPoster({
       postUrl: 'https://x.com',
-      preset: 'custom_send_email_example_simple',
+      preset: 'email_poster_send_email_simple',
     })
     const res = await mail.send({ to: 'a@b.c', subject: 'Hi', body: 'b' })
     expect(res.messageId).toMatch(/^<post-/)
     expect(lastBody()).toEqual({ email: 'a@b.c', subject: 'Hi', content: 'b' })
   })
 
-  it('posts custom_send_email_example_full payload with semicolon recipients, cc/bcc/replyTo/attachments/importance/sensitivity', async () => {
+  it('posts email_poster_send_email_full payload with semicolon recipients, cc/bcc/replyTo/attachments/importance/sensitivity', async () => {
     fetchMock.mockResolvedValue(jsonRes({ ok: true, messageId: 'pa-run-42' }))
     const mail = new EmailPoster({
       postUrl: 'https://x.com',
-      preset: 'custom_send_email_example_full',
+      preset: 'email_poster_send_email_full',
       fromAddress: 'noreply@x.com',
       recipients: { serialize: 'semicolon' },
       headers: { Authorization: 'Bearer secret' },
@@ -252,7 +252,7 @@ describe('EmailPoster.send (e2e, mocked fetch)', () => {
     const afterSend = vi.fn()
     const mail = new EmailPoster({
       postUrl: 'https://x.com',
-      preset: 'custom_send_email_example_simple',
+      preset: 'email_poster_send_email_simple',
       hooks: { beforeSend, afterSend },
     })
     await mail.send({ to: 'a@b.c', subject: 's', body: 'b' })

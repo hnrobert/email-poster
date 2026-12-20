@@ -22,10 +22,12 @@ import { z } from 'zod'
 import {
   FieldMapSchema,
   PRESETS,
+  PRESET_ALIASES,
   resolveFieldMap,
   type EmailPosterConfig,
   type EmailPosterConfigInput,
   type FieldMap,
+  type PresetName,
 } from './config'
 
 /** Current interchange-format version. Bump on incompatible InterfaceDef changes. */
@@ -97,9 +99,9 @@ function looksLikeJsonSchema(v: unknown): boolean {
  * reproduces the exact same map regardless of future PRESETS changes.
  */
 export function exportInterface(config: Partial<EmailPosterConfigInput>): InterfaceDef {
-  const preset = config.preset
+  const preset = config.preset ? PRESET_ALIASES[config.preset] ?? config.preset : undefined
   const effective: FieldMap = {
-    ...(preset ? PRESETS[preset] : PRESETS.smtogo),
+    ...(preset ? PRESETS[preset as PresetName] : PRESETS.smtogo),
     ...(config.fields ?? {}),
   }
   return {

@@ -1,5 +1,5 @@
 /**
- * Full Power Automate Send Email (V2) example using `custom_send_email_example_full`.
+ * Full Power Automate Send Email (V2) example using `email_poster_send_email_full`.
  * Run: npx tsx docs/examples/send-email-full.ts
  */
 import { EmailPoster } from '../../src/index'
@@ -7,7 +7,7 @@ import { EmailPoster } from '../../src/index'
 async function main(): Promise<void> {
   const mail = new EmailPoster({
     postUrl: process.env.MAIL_WEBHOOK_URL ?? 'https://httpbin.org/post',
-    preset: 'custom_send_email_example_full',
+    preset: 'email_poster_send_email_full',
     fromAddress: 'noreply@example.com',
     recipients: { serialize: 'semicolon' },
   })

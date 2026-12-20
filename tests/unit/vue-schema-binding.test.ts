@@ -27,10 +27,10 @@ describe('useSchemaEditorBinding', () => {
   it('derives activeSchemaId from the current field map', () => {
     const { b } = setup({ ...PRESETS.smtogo })
     expect(b.activeSchemaId.value).toBe('smtogo')
-    const { b: b2 } = setup({ ...PRESETS.custom_send_email_example_simple })
-    expect(b2.activeSchemaId.value).toBe('custom_send_email_example_simple')
-    const { b: b3 } = setup({ ...PRESETS.custom_send_email_example_full })
-    expect(b3.activeSchemaId.value).toBe('custom_send_email_example_full')
+    const { b: b2 } = setup({ ...PRESETS.email_poster_send_email_simple })
+    expect(b2.activeSchemaId.value).toBe('email_poster_send_email_simple')
+    const { b: b3 } = setup({ ...PRESETS.email_poster_send_email_full })
+    expect(b3.activeSchemaId.value).toBe('email_poster_send_email_full')
   })
 
   it('activeSchemaId is null when the map matches no schema', () => {
@@ -40,21 +40,21 @@ describe('useSchemaEditorBinding', () => {
 
   it('selectSchema loads a schema and propagates to the parent (v-model)', async () => {
     const { modelValue, b } = setup({ ...PRESETS.smtogo })
-    await b.selectSchema('custom_send_email_example_simple')
-    expect(modelValue.value).toEqual({ ...PRESETS.custom_send_email_example_simple })
-    expect(b.activeSchemaId.value).toBe('custom_send_email_example_simple')
+    await b.selectSchema('email_poster_send_email_simple')
+    expect(modelValue.value).toEqual({ ...PRESETS.email_poster_send_email_simple })
+    expect(b.activeSchemaId.value).toBe('email_poster_send_email_simple')
   })
 
   it('loading a schema does NOT clobber the previously-active one (regression)', async () => {
     // The auto write-back ("modify") must be suppressed during a load, else the
     // schema being left gets overwritten by the one being entered.
     const { b } = setup({ ...PRESETS.smtogo })
-    await b.selectSchema('custom_send_email_example_simple')
+    await b.selectSchema('email_poster_send_email_simple')
     // smtogo in the library is untouched
     const smtogo = b.schemas.value.find((t) => t.id === 'smtogo')!
     expect(smtogo.fields).toEqual({ ...PRESETS.smtogo })
-    const custom = b.schemas.value.find((t) => t.id === 'custom_send_email_example_simple')!
-    expect(custom.fields).toEqual({ ...PRESETS.custom_send_email_example_simple })
+    const custom = b.schemas.value.find((t) => t.id === 'email_poster_send_email_simple')!
+    expect(custom.fields).toEqual({ ...PRESETS.email_poster_send_email_simple })
   })
 
   it('editing the active schema writes back to it (modify)', async () => {

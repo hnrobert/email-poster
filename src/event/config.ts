@@ -35,14 +35,14 @@ export type EventFieldMap = z.infer<typeof EventFieldMapSchema>
 
 /**
  * Built-in calendar event payload presets.
- * `custom_event_example_full` maps every Power Automate `Create event (V4)`
+ * `email_poster_create_event_full` maps every Power Automate `Create event (V4)`
  * field plus optional online-meeting fields.
  */
 export const EVENT_PRESETS = {
   /** No preset base — `fields` is the complete, authoritative map. */
   none: {},
-  /** CustomEventExampleFull: complete Power Automate Create Event (V4) webhook shape. */
-  custom_event_example_full: {
+  /** Email Poster · Create Event: complete Power Automate Create Event (V4) webhook shape. */
+  email_poster_create_event_full: {
     calendarId: 'calendarId',
     subject: 'subject',
     start: 'start',
@@ -72,11 +72,20 @@ export const EVENT_PRESETS = {
 
 export type EventPresetName = keyof typeof EVENT_PRESETS
 
+/** Preset ids from before the Email Poster rename. Deprecated, but still accepted. */
+export const EVENT_PRESET_ALIASES: Record<string, EventPresetName> = {
+  custom_event_example_full: 'email_poster_create_event_full',
+}
+
 export const EventPosterConfigSchema = z.object({
   /** Downstream calendar webhook URL. */
   postUrl: z.string().url(),
-  /** Select a built-in event field-map preset. Overridden/extended by `fields`. */
-  preset: z.enum(['none', 'custom_event_example_full']).optional(),
+  /** Select a built-in event field-map preset. Overridden/extended by `fields`. Deprecated alias ids in `EVENT_PRESET_ALIASES` are accepted and normalized. */
+  preset: z
+    .string()
+    .transform((v) => EVENT_PRESET_ALIASES[v] ?? v)
+    .pipe(z.enum(['none', 'email_poster_create_event_full']))
+    .optional(),
   /** Override or extend the chosen preset's field map. */
   fields: EventFieldMapSchema.optional(),
   /** Default target calendar ID; `input.calendarId` overrides per event. */
@@ -129,8 +138,8 @@ export const EventPosterConfigSchema = z.object({
 export type EventPosterConfig = z.infer<typeof EventPosterConfigSchema>
 export type EventPosterConfigInput = z.input<typeof EventPosterConfigSchema>
 
-/** Resolve the effective event field map: preset (default custom_event_example_full) merged with `fields`. */
+/** Resolve the effective event field map: preset (default email_poster_create_event_full) merged with `fields`. */
 export function resolveEventFieldMap(config: EventPosterConfig): EventFieldMap {
-  const base = config.preset ? EVENT_PRESETS[config.preset] : EVENT_PRESETS.custom_event_example_full
+  const base = config.preset ? EVENT_PRESETS[config.preset] : EVENT_PRESETS.email_poster_create_event_full
   return { ...base, ...(config.fields ?? {}) }
 }

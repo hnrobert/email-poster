@@ -94,7 +94,7 @@ describe('hono adapter', () => {
     fetchMock.mockResolvedValue(jsonRes({ id: 'a1' }))
     const app = createMailApp({
       postUrl: 'https://x.com',
-      preset: 'custom_send_email_example_simple',
+      preset: 'email_poster_send_email_simple',
     })
     const { c, captured } = fakeCtx({ to: 'a@b.c', subject: 's', body: 'b' })
     await app.route(c)

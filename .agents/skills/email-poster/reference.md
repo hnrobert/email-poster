@@ -5,7 +5,7 @@
 | Key | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `postUrl` | `string (url)` | **required** | The downstream webhook URL. |
-| `preset` | `'none' \| 'smtogo' \| 'generic' \| 'custom_send_email_example_simple' \| 'custom_send_email_example_full'` | `smtogo` | Chooses the base field map. |
+| `preset` | `'none' \| 'smtogo' \| 'generic' \| 'email_poster_send_email_simple' \| 'email_poster_send_email_full'` | `smtogo` | Chooses the base field map. The deprecated ids `custom_send_email_example_simple` / `custom_send_email_example_full` are still accepted and normalized (`PRESET_ALIASES`). |
 | `fields` | `FieldMap` | — | Overrides/extends the preset's field map. |
 | `fromAddress` | `string` | — | Default From; overridden by `input.from`. |
 | `extra` | `Record<string, unknown>` | — | Static keys merged into every payload first. |
@@ -81,7 +81,7 @@
 | Key | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `postUrl` | `string (url)` | **required** | The downstream calendar webhook URL. |
-| `preset` | `'none' \| 'custom_event_example_full'` | `custom_event_example_full` | Chooses the base field map. |
+| `preset` | `'none' \| 'email_poster_create_event_full'` | `email_poster_create_event_full` | Chooses the base field map. The deprecated id `custom_event_example_full` is still accepted and normalized (`EVENT_PRESET_ALIASES`). |
 | `fields` | `EventFieldMap` | — | Overrides/extends the preset's field map (same keys as `CreateEventInput`). |
 | `calendarId` | `string` | — | Default calendar; overridden by `input.calendarId`. |
 | `timeZone` | `string` | `'UTC'` | Default time zone; overridden by `input.timeZone`. |
@@ -135,7 +135,7 @@ Parsed from the webhook's JSON response when `parseEventResponse` is true: `even
 
 ### `EVENT_PRESETS`
 
-`none` (empty base) and `custom_event_example_full` — every key maps to itself (`calendarId` → `calendarId`, …, `onlineMeetingProvider` → `onlineMeetingProvider`). Resolve the effective map with `resolveEventFieldMap(config)`, export/import it with `exportEventInterface` / `importEventInterface`, and derive the trigger's JSON Schema with `exportEventPayloadSchema`.
+`none` (empty base) and `email_poster_create_event_full` — every key maps to itself (`calendarId` → `calendarId`, …, `onlineMeetingProvider` → `onlineMeetingProvider`). Resolve the effective map with `resolveEventFieldMap(config)`, export/import it with `exportEventInterface` / `importEventInterface`, and derive the trigger's JSON Schema with `exportEventPayloadSchema`.
 
 ### Env vars
 
@@ -147,9 +147,9 @@ What a **When a HTTP request is received** flow must do so `email-poster` caller
 
 | Preset | Flow reads | Flow should respond |
 | --- | --- | --- |
-| `custom_send_email_example_simple` | `email`, `subject`, `content` | `200 { ok, messageId }` |
-| `custom_send_email_example_full` | `to` / `cc` / `bcc` / `replyTo` (`replace(…, ',', ';')`), `html` or `text` → Body, `importance`, `sensitivity`, `attachments[]` → `Select` + `base64ToBinary()` → `{ Name, ContentBytes }` | `200 { ok, messageId }` — **Send an email (V2)** returns no id, so echo `workflow()?['run']?['name']` |
-| `custom_event_example_full` | every `Create event (V4)` field — `toLower` the enums, `equals(…, null)` for booleans and integers | `201 { ok, id, iCalUId, seriesMasterId, webLink, start, end }` from the action output |
+| `email_poster_send_email_simple` | `email`, `subject`, `content` | `200 { ok, messageId }` |
+| `email_poster_send_email_full` | `to` / `cc` / `bcc` / `replyTo` (`replace(…, ',', ';')`), `html` or `text` → Body, `importance`, `sensitivity`, `attachments[]` → `Select` + `base64ToBinary()` → `{ Name, ContentBytes }` | `200 { ok, messageId }` — **Send an email (V2)** returns no id, so echo `workflow()?['run']?['name']` |
+| `email_poster_create_event_full` | every `Create event (V4)` field — `toLower` the enums, `equals(…, null)` for booleans and integers | `201 { ok, id, iCalUId, seriesMasterId, webLink, start, end }` from the action output |
 
 - **Auth:** set **Who can trigger the flow** to `Anyone`. The **HTTP POST URL** carries a signature and is the only credential — treat it as a secret, and regenerate it if it leaks. No `Authorization` header is needed unless a flow adds its own token check.
 - **Flow-side pitfalls:** never call `empty()` on a boolean or integer (use `equals(x, null)`); switch array inputs (`Attachments`, `Categories`, `Selected days of week`) to entire-array mode (the `T` icon) and `Body` to code view (`</>`) before inserting expressions; send an offset in `start` / `end` with `timeZone: 'UTC'` rather than an IANA zone name.
@@ -187,14 +187,14 @@ import {
 
 | Export | Purpose |
 | --- | --- |
-| `PRESETS` | The five built-in email field maps (`none` / `smtogo` / `generic` / `custom_send_email_example_simple` / `custom_send_email_example_full`). |
+| `PRESETS` | The five built-in email field maps (`none` / `smtogo` / `generic` / `email_poster_send_email_simple` / `email_poster_send_email_full`). |
 | `EmailPosterConfigSchema` | Zod schema for a `{ postUrl, preset, fields, … }` mail config. |
 | `buildPayload(input, config)` | Resolve a logical mail input + field map into the downstream JSON. |
 | `detectInterface(sample, { mode })` | Infer a `FieldMap` from a sample JSON instance or schema. |
 | `exportInterface(config)` | Serialize the effective map as an `InterfaceDef`. |
 | `importInterface(json)` | Load an `InterfaceDef` **or** a standard JSON Schema → `InterfaceDef`. |
 | `exportPayloadSchema(def)` | Derive a draft-07 JSON Schema of the downstream payload. |
-| `EVENT_PRESETS` | The built-in calendar-event field maps (`none` / `custom_event_example_full`). |
+| `EVENT_PRESETS` | The built-in calendar-event field maps (`none` / `email_poster_create_event_full`). |
 | `EventPosterConfigSchema` / `resolveEventFieldMap(config)` | Event counterparts of `EmailPosterConfigSchema` / `resolveFieldMap`. |
 | `CreateEventInputSchema` / `validateEventInput(input, config)` | Parse a `CreateEventInput` and run the semantic checks listed under Calendar events above — no network. |
 | `buildEventPayload(input, config)` | Resolve a logical event input + field map into the downstream JSON. |
@@ -325,7 +325,7 @@ A managed collection of named field maps with CRUD + persistence. The engine beh
 | `defaults` | *(none)* | Seed used **only** when storage has never been written. Opt-in — pass `DEFAULT_SCHEMAS` to use the built-ins, or your own. The package never auto-injects. |
 | `initialActiveId` | first schema | Resolved against the loaded list (stale ids fall back to the first). |
 
-Returns `{ schemas, activeId, activeSchema, activeFields, hasSchemas, selectSchema, addSchema, renameSchema, deleteSchema, updateSchemaFields, setActiveFields, duplicateSchema, resetToDefaults }`. An explicit empty stored array means "cleared" (not re-seeded); `undefined` means "never stored" (seed from `defaults`). Also exports `DEFAULT_SCHEMAS` (the five built-in schemas: `SMToGo` / `Resend-like` / `CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) and types `PostSchema`, `SchemaStorage`, `UseSchemaStoreOptions`, `UseSchemaStoreResult`.
+Returns `{ schemas, activeId, activeSchema, activeFields, hasSchemas, selectSchema, addSchema, renameSchema, deleteSchema, updateSchemaFields, setActiveFields, duplicateSchema, resetToDefaults }`. An explicit empty stored array means "cleared" (not re-seeded); `undefined` means "never stored" (seed from `defaults`). Also exports `DEFAULT_SCHEMAS` (the five built-in schemas: `SMToGo` / `Resend-like` / `Email Poster · Send Email (Simple)` / `Email Poster · Send Email (Full)` / `Blank`) and types `PostSchema`, `SchemaStorage`, `UseSchemaStoreOptions`, `UseSchemaStoreResult`.
 
 ### `useSchemaEditorBinding(modelValue, onUpdateModelValue, options?)` — editor ↔ store
 

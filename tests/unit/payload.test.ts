@@ -20,15 +20,15 @@ describe('buildPayload', () => {
     expect(out).toEqual({ from: 'from@x.com', to: 'a@b.c', subject: 'Hi', html: '<b>x</b>' })
   })
 
-  it('custom_send_email_example_simple preset → {email,subject,content}', () => {
+  it('email_poster_send_email_simple preset → {email,subject,content}', () => {
     const out = buildPayload(
       makeInput({ to: 'a@b.c', subject: 'Hi', body: 'b' }),
-      makeConfig({ preset: 'custom_send_email_example_simple' }),
+      makeConfig({ preset: 'email_poster_send_email_simple' }),
     )
     expect(out).toEqual({ email: 'a@b.c', subject: 'Hi', content: 'b' })
   })
 
-  it('custom_send_email_example_full preset maps all Send Email (V2) fields', () => {
+  it('email_poster_send_email_full preset maps all Send Email (V2) fields', () => {
     const out = buildPayload(
       makeInput({
         from: 'sender@x.com',
@@ -43,7 +43,7 @@ describe('buildPayload', () => {
         sensitivity: 'Confidential',
       }),
       makeConfig({
-        preset: 'custom_send_email_example_full',
+        preset: 'email_poster_send_email_full',
         recipients: { serialize: 'semicolon', maxLength: 50 },
       }),
     )
@@ -61,10 +61,10 @@ describe('buildPayload', () => {
     })
   })
 
-  it('custom_send_email_example_full supports text body type too', () => {
+  it('email_poster_send_email_full supports text body type too', () => {
     const out = buildPayload(
       makeInput({ to: 'a@b.c', subject: 'Plain', body: 'hello', type: 'text' }),
-      makeConfig({ preset: 'custom_send_email_example_full' }),
+      makeConfig({ preset: 'email_poster_send_email_full' }),
     )
     expect(out).toEqual({ to: 'a@b.c', subject: 'Plain', text: 'hello' })
   })
@@ -140,7 +140,7 @@ describe('buildPayload', () => {
   it('custom fields override preset keys', () => {
     const out = buildPayload(
       makeInput({ to: 'a@b.c', subject: 's', body: 'b' }),
-      makeConfig({ preset: 'custom_send_email_example_simple', fields: { to: 'recipient' } }),
+      makeConfig({ preset: 'email_poster_send_email_simple', fields: { to: 'recipient' } }),
     )
     expect(out.recipient).toBe('a@b.c')
     expect(out.email).toBeUndefined()

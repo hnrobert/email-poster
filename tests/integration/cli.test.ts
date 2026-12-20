@@ -120,7 +120,7 @@ describe('cli main()', () => {
   it('send --dry-run --json shows resolved field map + payload (no network)', async () => {
     const code = await main([
       'send', '--dry-run', '--json',
-      '--preset', 'custom_send_email_example_simple',
+      '--preset', 'email_poster_send_email_simple',
       '--url', 'https://x.com',
       '--to', 'a@b.c',
       '--subject', 'Hi',
@@ -133,10 +133,10 @@ describe('cli main()', () => {
     expect(printed.payload).toEqual({ email: 'a@b.c', subject: 'Hi', content: 'Hello' })
   })
 
-  it('send --dry-run --json supports custom_send_email_example_full with semicolon + importance + sensitivity', async () => {
+  it('send --dry-run --json supports email_poster_send_email_full with semicolon + importance + sensitivity', async () => {
     const code = await main([
       'send', '--dry-run', '--json',
-      '--preset', 'custom_send_email_example_full',
+      '--preset', 'email_poster_send_email_full',
       '--serialize', 'semicolon',
       '--url', 'https://x.com',
       '--to', 'a@b.c', '--to', 'd@e.f',
@@ -174,7 +174,7 @@ describe('cli main()', () => {
   it('event --dry-run --json prints resolved event field map + payload', async () => {
     const code = await main([
       'event', '--dry-run', '--json',
-      '--preset', 'custom_event_example_full',
+      '--preset', 'email_poster_create_event_full',
       '--url', 'https://x.com/event',
       '--subject', 'Weekly Sync',
       '--start', '2026-12-21T14:00:00+08:00',

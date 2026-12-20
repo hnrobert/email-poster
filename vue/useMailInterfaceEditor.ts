@@ -82,18 +82,18 @@ export const GROUPS: { title: string; fields: FieldDef[] }[] = [
   },
 ]
 
-/** Preset quick-load buttons (SMToGo / Resend-like / CustomSendEmailExampleSimple / CustomSendEmailExampleFull / Blank). */
+/** Preset quick-load buttons (SMToGo / Resend-like / Email Poster · Send Email (Simple) / Email Poster · Send Email (Full) / Blank). */
 export const PRESET_BUTTONS: { key: PresetName; label: string; desc: string }[] = [
   { key: 'smtogo', label: 'SMToGo', desc: '{ from, to, subject, html }' },
   { key: 'generic', label: 'Resend-like', desc: '{ from, to, subject, html, text }' },
   {
-    key: 'custom_send_email_example_simple',
-    label: 'CustomSendEmailExampleSimple',
+    key: 'email_poster_send_email_simple',
+    label: 'Email Poster · Send Email (Simple)',
     desc: '{ email, subject, content }',
   },
   {
-    key: 'custom_send_email_example_full',
-    label: 'CustomSendEmailExampleFull',
+    key: 'email_poster_send_email_full',
+    label: 'Email Poster · Send Email (Full)',
     desc: '{ from, to, cc, bcc, replyTo, subject, html, text, attachments, importance, sensitivity }',
   },
   { key: 'none', label: 'Blank', desc: 'empty — map every key yourself' },
@@ -102,8 +102,8 @@ export const PRESET_BUTTONS: { key: PresetName; label: string; desc: string }[] 
 const PRESET_ORDER: PresetName[] = [
   'smtogo',
   'generic',
-  'custom_send_email_example_simple',
-  'custom_send_email_example_full',
+  'email_poster_send_email_simple',
+  'email_poster_send_email_full',
   'none',
 ]
 

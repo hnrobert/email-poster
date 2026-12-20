@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 describe('renderTestEmail', () => {
-  const html = renderTestEmail('a@b.c', 'custom_send_email_example_simple')
+  const html = renderTestEmail('a@b.c', 'email_poster_send_email_simple')
 
   it('renders the verifier-style card: brand header, title, CTA, footer', () => {
     expect(html).toContain('<!DOCTYPE html>')
@@ -30,7 +30,7 @@ describe('renderTestEmail', () => {
 
   it('echoes the recipient (escaped) and field map in the meta line', () => {
     expect(html).toContain('sent to a@b.c')
-    expect(html).toContain('<code>custom_send_email_example_simple</code> field map')
+    expect(html).toContain('<code>email_poster_send_email_simple</code> field map')
     const evil = renderTestEmail(`x'<&">@b.c`, 'smtogo')
     expect(evil).not.toContain("x'&lt;")
   })
@@ -79,7 +79,7 @@ describe('runTest', () => {
     const code = await runTest({
       to: 'a@b.c',
       url: 'http://mock.test/hook',
-      preset: 'custom_send_email_example_simple',
+      preset: 'email_poster_send_email_simple',
       headers: {},
       dryRun: false,
       json: false,
@@ -91,7 +91,7 @@ describe('runTest', () => {
     expect(String(log.mock.calls[0]![0])).toMatch(/^✓ Test email sent to a@b\.c \(status 200\) in \d+ms\. messageId=m-9$/)
     expect(err).not.toHaveBeenCalled()
 
-    // The custom_send_email_example_simple field map shapes the POSTed payload.
+    // The email_poster_send_email_simple field map shapes the POSTed payload.
     const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body)) as Record<string, unknown>
     expect(body).toMatchObject({ email: 'a@b.c', subject: TEST_SUBJECT })
     expect(String(body.content)).toContain('<!DOCTYPE html>')

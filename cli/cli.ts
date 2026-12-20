@@ -126,8 +126,8 @@ send OPTIONS
   --serialize <mode>     recipient serialization: comma | semicolon | array
   --header "K: V"        HTTP/auth header, e.g. "Authorization: Bearer x" (repeatable)
   --tag <name>           opaque tag (emitted only if the field map maps it)
-  --preset <name>        smtogo | generic | custom_send_email_example_simple |
-                         custom_send_email_example_full
+  --preset <name>        smtogo | generic | email_poster_send_email_simple |
+                         email_poster_send_email_full
   --config <path>        config file (.json/.js/.mjs/.cjs)
   --url <url>            override postUrl
   --timeout-ms <n>       per-request timeout
@@ -161,7 +161,7 @@ event OPTIONS
   --day <weekday>        weekly recurrence day, e.g. monday (repeatable)
   --online-meeting       request online meeting link (Graph HTTP extension)
   --online-meeting-provider <p>  teamsForBusiness | skypeForBusiness | skypeForConsumer
-  --preset <name>        custom_event_example_full | none
+  --preset <name>        email_poster_create_event_full | none
   --print-schema         print the Power Automate HTTP Trigger JSON Schema and exit
   --config <path>        event config file (.json/.js/.mjs/.cjs)
   --url <url>            override postUrl
@@ -173,8 +173,8 @@ event OPTIONS
 
 test OPTIONS
   --to <addr>            recipient of the test email (required)
-  --preset <name>        smtogo | generic | custom_send_email_example_simple |
-                         custom_send_email_example_full
+  --preset <name>        smtogo | generic | email_poster_send_email_simple |
+                         email_poster_send_email_full
   --config <path>        config file (.json/.js/.mjs/.cjs)
   --url <url>            override postUrl
   --timeout-ms <n>       per-request timeout
@@ -205,11 +205,11 @@ CONFIG PRECEDENCE
   event        EMAIL_POSTER_EVENT_* env  <  --config <file>  <  CLI flags
 
 EXAMPLES
-  email-poster send --preset custom_send_email_example_simple --url https://x.com \\
+  email-poster send --preset email_poster_send_email_simple --url https://x.com \\
     --to a@b.c --subject Hi --body "Hello"
-  email-poster send --preset custom_send_email_example_full --serialize semicolon --url https://x.com \\
+  email-poster send --preset email_poster_send_email_full --serialize semicolon --url https://x.com \\
     --to a@b.c --to b@b.c --cc c@b.c --subject Hi --body "<b>Hi</b>" --attach doc.pdf=./doc.pdf
-  email-poster event --preset custom_event_example_full --url https://x.com \\
+  email-poster event --preset email_poster_create_event_full --url https://x.com \\
     --subject "Weekly Sync" --start 2026-12-21T14:00:00+08:00 --end 2026-12-21T15:00:00+08:00 \\
     --required a@b.c --recurrence weekly --day monday --occurrences 6
   email-poster event --print-schema

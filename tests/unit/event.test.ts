@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   EVENT_PRESETS,
+  EVENT_PRESET_ALIASES,
   EventPosterConfigSchema,
   resolveEventFieldMap,
   CreateEventInputSchema,
@@ -29,18 +30,18 @@ function makeInput(p: Partial<CreateEventInput> = {}): CreateEventInput {
 }
 
 describe('EventPosterConfigSchema & EVENT_PRESETS', () => {
-  it('applies defaults (timeZone UTC, attendees semicolon, preset custom_event_example_full)', () => {
+  it('applies defaults (timeZone UTC, attendees semicolon, preset email_poster_create_event_full)', () => {
     const cfg = makeConfig()
     expect(cfg.timeZone).toBe('UTC')
     expect(cfg.attendees.serialize).toBe('semicolon')
     expect(cfg.attendees.maxLength).toBe(500)
     expect(cfg.parseEventResponse).toBe(true)
-    expect(resolveEventFieldMap(cfg)).toEqual(EVENT_PRESETS.custom_event_example_full)
+    expect(resolveEventFieldMap(cfg)).toEqual(EVENT_PRESETS.email_poster_create_event_full)
   })
 
   it('merges custom fields over preset', () => {
     const cfg = makeConfig({
-      preset: 'custom_event_example_full',
+      preset: 'email_poster_create_event_full',
       fields: { numberOfOccurrences: 'count', subject: 'title' },
     })
     const fm = resolveEventFieldMap(cfg)
@@ -48,10 +49,18 @@ describe('EventPosterConfigSchema & EVENT_PRESETS', () => {
     expect(fm.subject).toBe('title')
     expect(fm.start).toBe('start')
   })
+
+  it('normalizes the deprecated event preset alias', () => {
+    for (const [alias, canonical] of Object.entries(EVENT_PRESET_ALIASES)) {
+      const cfg = EventPosterConfigSchema.parse({ postUrl: 'https://x.com/event', preset: alias })
+      expect(cfg.preset).toBe(canonical)
+      expect(resolveEventFieldMap(cfg)).toEqual(EVENT_PRESETS[canonical as keyof typeof EVENT_PRESETS])
+    }
+  })
 })
 
 describe('buildEventPayload', () => {
-  it('emits every Create Event (V4) field + online meeting extensions under custom_event_example_full', () => {
+  it('emits every Create Event (V4) field + online meeting extensions under email_poster_create_event_full', () => {
     const out = buildEventPayload(
       makeInput({
         calendarId: 'cal-1',
@@ -78,7 +87,7 @@ describe('buildEventPayload', () => {
         isOnlineMeeting: true,
         onlineMeetingProvider: 'teamsForBusiness',
       }),
-      makeConfig({ preset: 'custom_event_example_full' }),
+      makeConfig({ preset: 'email_poster_create_event_full' }),
     )
     expect(out).toEqual({
       calendarId: 'cal-1',
@@ -250,9 +259,9 @@ describe('validateEventInput', () => {
 })
 
 describe('event interface export / import / JSON Schema', () => {
-  it('round-trips custom_event_example_full losslessly', () => {
+  it('round-trips email_poster_create_event_full losslessly', () => {
     const cfg = makeConfig({
-      preset: 'custom_event_example_full',
+      preset: 'email_poster_create_event_full',
       calendarId: 'primary',
       timeZone: 'UTC',
       attendees: { serialize: 'semicolon', maxLength: 500 },
@@ -260,13 +269,13 @@ describe('event interface export / import / JSON Schema', () => {
     const exported = exportEventInterface(cfg)
     expect(exported.preset).toBe('none')
     const reimported = importEventInterface(exported)
-    expect(reimported.fields).toEqual(EVENT_PRESETS.custom_event_example_full)
+    expect(reimported.fields).toEqual(EVENT_PRESETS.email_poster_create_event_full)
     expect(reimported.calendarId).toBe('primary')
     expect(reimported.attendees?.serialize).toBe('semicolon')
   })
 
   it('exportEventPayloadSchema generates a Power Automate ready draft-07 schema', () => {
-    const schema = exportEventPayloadSchema({ preset: 'custom_event_example_full' })
+    const schema = exportEventPayloadSchema({ preset: 'email_poster_create_event_full' })
     expect(schema.$schema).toBe('http://json-schema.org/draft-07/schema#')
     expect(schema.required).toEqual(['subject', 'start', 'end'])
     const props = schema.properties as Record<string, unknown>
@@ -283,7 +292,7 @@ describe('loadEventEnvConfig', () => {
   it('parses EMAIL_POSTER_EVENT_* variables', () => {
     const cfg = loadEventEnvConfig({
       EMAIL_POSTER_EVENT_POST_URL: 'https://logic.azure.com/hook',
-      EMAIL_POSTER_EVENT_PRESET: 'custom_event_example_full',
+      EMAIL_POSTER_EVENT_PRESET: 'email_poster_create_event_full',
       EMAIL_POSTER_EVENT_CALENDAR_ID: 'cal-1',
       EMAIL_POSTER_EVENT_TIME_ZONE: 'UTC',
       EMAIL_POSTER_EVENT_HEADERS: '{"Authorization":"Bearer tok"}',
@@ -293,7 +302,7 @@ describe('loadEventEnvConfig', () => {
     })
     expect(cfg).toEqual({
       postUrl: 'https://logic.azure.com/hook',
-      preset: 'custom_event_example_full',
+      preset: 'email_poster_create_event_full',
       calendarId: 'cal-1',
       timeZone: 'UTC',
       headers: { Authorization: 'Bearer tok' },

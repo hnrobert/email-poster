@@ -24,7 +24,7 @@ Field map: `{ from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', body
 
 With `type: 'text'` it instead emits `{ ..., "text": "<body>" }` (no `html` key). Resend-like dual-body gateways.
 
-## `custom_send_email_example_simple` (`CustomSendEmailExampleSimple`)
+## `email_poster_send_email_simple` (`Email Poster · Send Email (Simple)`)
 
 Field map: `{ to: 'email', subject: 'subject', body: 'content' }`
 
@@ -34,7 +34,7 @@ Field map: `{ to: 'email', subject: 'subject', body: 'content' }`
 
 Single `body` key, so both `text` and `html` go into `content`; no `from` by default.
 
-## `custom_send_email_example_full` (`CustomSendEmailExampleFull`)
+## `email_poster_send_email_full` (`Email Poster · Send Email (Full)`)
 
 Field map: `{ from: 'from', to: 'to', cc: 'cc', bcc: 'bcc', replyTo: 'replyTo', subject: 'subject', bodyHtml: 'html', bodyText: 'text', attachments: 'attachments', importance: 'importance', sensitivity: 'sensitivity' }`
 
@@ -55,7 +55,7 @@ Superset of `smtogo` covering every Power Automate **Send an email (V2)** parame
 }
 ```
 
-## `custom_event_example_full` (`CustomEventExampleFull`)
+## `email_poster_create_event_full` (`Email Poster · Create Event`)
 
 Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Power Automate **Create event (V4)** fields plus optional `isOnlineMeeting` / `onlineMeetingProvider`. Unset fields are omitted; enums are lowercased and weekdays deduped. For the `create()` call in `SKILL.md`, section 4, it emits:
 

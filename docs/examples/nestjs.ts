@@ -11,7 +11,7 @@ import type { SendResult } from 'email-poster'
 @Module({
   providers: emailPosterProviders({
     postUrl: process.env.MAIL_WEBHOOK_URL!,
-    preset: 'custom_send_email_example_simple',
+    preset: 'email_poster_send_email_simple',
   }),
   exports: [EmailPosterService],
 })

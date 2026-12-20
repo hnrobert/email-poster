@@ -3,9 +3,9 @@
 Complete reference for designing, pasting, securing, and troubleshooting **Power Automate** (`When a HTTP request is received`) webhooks paired with `email-poster`.
 
 - [Quick-Start: Power Automate Designer Checklist](#quick-start-power-automate-designer-checklist)
-- [1. CustomSendEmailExampleSimple — Minimal Send an email (V2)](#1-customsendemailexamplesimple--minimal-send-an-email-v2)
-- [2. CustomSendEmailExampleFull — Full Send an email (V2)](#2-customsendemailexamplefull--full-send-an-email-v2)
-- [3. CustomEventExampleFull — Full Create event (V4)](#3-customeventexamplefull--full-create-event-v4)
+- [1. Email Poster · Send Email (Simple) — Minimal Send an email (V2)](#1-email-poster--send-email-simple--minimal-send-an-email-v2)
+- [2. Email Poster · Send Email (Full) — Full Send an email (V2)](#2-email-poster--send-email-full--full-send-an-email-v2)
+- [3. Email Poster · Create Event — Full Create event (V4)](#3-email-poster--create-event--full-create-event-v4)
 - [4. Power Automate HTTP Trigger Schema Rules & Pitfalls](#4-power-automate-http-trigger-schema-rules--pitfalls)
 
 ## Built-in Presets & Ready-to-Paste Schema Files
@@ -14,9 +14,9 @@ Every preset has a matching standalone JSON Schema file (copy directly into Powe
 
 | Preset | Display Name | Power Automate Action | Trigger JSON Schema | Sample Payload |
 | --- | --- | --- | --- | --- |
-| `custom_send_email_example_simple` | `CustomSendEmailExampleSimple` | `Send an email (V2)` | [`custom-send-email-example-simple.schema.json`](./schemas/custom-send-email-example-simple.schema.json) | [`custom-send-email-example-simple.sample.json`](./schemas/custom-send-email-example-simple.sample.json) |
-| `custom_send_email_example_full` | `CustomSendEmailExampleFull` | `Send an email (V2)` | [`custom-send-email-example-full.schema.json`](./schemas/custom-send-email-example-full.schema.json) | [`custom-send-email-example-full.sample.json`](./schemas/custom-send-email-example-full.sample.json) |
-| `custom_event_example_full` | `CustomEventExampleFull` | `Create event (V4)` | [`custom-event-example-full.schema.json`](./schemas/custom-event-example-full.schema.json) | [`custom-event-example-full.sample.json`](./schemas/custom-event-example-full.sample.json) |
+| `email_poster_send_email_simple` | `Email Poster · Send Email (Simple)` | `Send an email (V2)` | [`email-poster-send-email-simple.schema.json`](./schemas/email-poster-send-email-simple.schema.json) | [`email-poster-send-email-simple.sample.json`](./schemas/email-poster-send-email-simple.sample.json) |
+| `email_poster_send_email_full` | `Email Poster · Send Email (Full)` | `Send an email (V2)` | [`email-poster-send-email-full.schema.json`](./schemas/email-poster-send-email-full.schema.json) | [`email-poster-send-email-full.sample.json`](./schemas/email-poster-send-email-full.sample.json) |
+| `email_poster_create_event_full` | `Email Poster · Create Event` | `Create event (V4)` | [`email-poster-create-event-full.schema.json`](./schemas/email-poster-create-event-full.schema.json) | [`email-poster-create-event-full.sample.json`](./schemas/email-poster-create-event-full.sample.json) |
 
 You can also generate a Trigger JSON Schema dynamically from any custom `email-poster` config via the CLI:
 
@@ -31,7 +31,7 @@ npx email-poster event --print-schema
 And you can go in the **reverse direction** — paste a Power Automate Trigger JSON Schema into `email-poster` to auto-detect the `FieldMap`:
 
 ```bash
-npx email-poster detect-interface --input docs/schemas/custom-send-email-example-full.schema.json
+npx email-poster detect-interface --input docs/schemas/email-poster-send-email-full.schema.json
 ```
 
 > **Licensing note:** `When a HTTP request is received` and `Response` require a **Power Automate Premium** license. If you prefer pay-per-execution billing instead of a per-user license, **Azure Logic Apps (Consumption)** uses the exact same trigger, JSON Schema, expressions, and Office 365 Outlook connector actions.
@@ -44,7 +44,7 @@ Follow these universal steps for every Flow below:
 
 1. **Create a blank Instant cloud flow** at [make.powerautomate.com](https://make.powerautomate.com):
    - Click **Create** → **Instant cloud flow** → click **Skip** at the bottom so you land on an empty canvas where you can pick the HTTP trigger manually.
-   - Rename the Flow at the top-left (e.g. `CustomSendEmailExampleFull` or `CustomEventExampleFull`).
+   - Rename the Flow at the top-left (e.g. `Email Poster · Send Email (Full)` or `Email Poster · Create Event`).
 
 2. **Three Designer controls to always click before pasting expressions:**
    - **Blue `fx` icon (Expression):** Never paste `triggerBody()?['...']` directly into a plain input box — Power Automate will treat it as literal text. Click the blue **`fx`** icon next to the field, paste the expression, and click **Add / Save**.
@@ -57,17 +57,17 @@ Follow these universal steps for every Flow below:
 
 ---
 
-## 1. CustomSendEmailExampleSimple — Minimal Send an email (V2)
+## 1. Email Poster · Send Email (Simple) — Minimal Send an email (V2)
 
 Best when you only need `{ email, subject, content }` with minimal Flow setup.
 
-> **Import instead of building by hand:** the packaged flow is [`custom-send-email-example-simple.power-automate-import.zip`](./schemas/custom-send-email-example-simple.power-automate-import.zip) — import steps are the same as for the full email flow in [Section 2](#2-customsendemailexamplefull--full-send-an-email-v2).
+> **Import instead of building by hand:** the packaged flow is [`email-poster-send-email-simple.power-automate-import.zip`](./schemas/email-poster-send-email-simple.power-automate-import.zip) — import steps are the same as for the full email flow in [Section 2](#2-email-poster--send-email-full--full-send-an-email-v2).
 
 ### Step 1: Trigger — `When a HTTP request is received` (simple email schema)
 
 - **Who can trigger the flow:** `Anyone`
 - **Method:** `POST`
-- **Request Body JSON Schema:** copy the whole of [`docs/schemas/custom-send-email-example-simple.schema.json`](./schemas/custom-send-email-example-simple.schema.json) — three required fields: `email`, `subject`, `content`.
+- **Request Body JSON Schema:** copy the whole of [`docs/schemas/email-poster-send-email-simple.schema.json`](./schemas/email-poster-send-email-simple.schema.json) — three required fields: `email`, `subject`, `content`.
 
 ### Step 2: `Send an email (V2)` + `Response`
 
@@ -86,13 +86,13 @@ Best when you only need `{ email, subject, content }` with minimal Flow setup.
 
 ### Matching config file: `.email-posterrc.json`
 
-Copy [`docs/examples/.email-posterrc.json`](./examples/.email-posterrc.json) and fill in `postUrl` with the Flow's **HTTP POST URL**; drop the `headers` entry, since Power Automate needs no extra token (see [Section 4.1](#41-the-webhook-url-is-the-secret)). The file pins `preset` to `custom_send_email_example_simple`.
+Copy [`docs/examples/.email-posterrc.json`](./examples/.email-posterrc.json) and fill in `postUrl` with the Flow's **HTTP POST URL**; drop the `headers` entry, since Power Automate needs no extra token (see [Section 4.1](#41-the-webhook-url-is-the-secret)). The file pins `preset` to `email_poster_send_email_simple`.
 
 ### Verify with CLI (simple email)
 
 ```bash
 npx email-poster send \
-  --preset custom_send_email_example_simple \
+  --preset email_poster_send_email_simple \
   --url "<YOUR_FLOW_URL>" \
   --to "you@example.com" \
   --subject "Power Automate Simple Test" \
@@ -101,11 +101,11 @@ npx email-poster send \
 
 ---
 
-## 2. CustomSendEmailExampleFull — Full Send an email (V2)
+## 2. Email Poster · Send Email (Full) — Full Send an email (V2)
 
 Covers every parameter exposed by Office 365 Outlook **Send an email (V2)** (`SendEmailV2`) and is a strict superset of `email-poster`'s `smtogo` preset (`{ from, to, subject, html }`).
 
-> **Import instead of building by hand:** the packaged flow is [`custom-send-email-example-full.power-automate-import.zip`](./schemas/custom-send-email-example-full.power-automate-import.zip). In Power Automate go to **Solutions → Import solution** (or the legacy **Import** on the **My flows** page), upload the zip, keep **Create as new** (the package default), and pick your Office 365 Outlook connection when prompted. It contains the trigger, `MapAttachments`, `Send an email (V2)` and the `200` / `502` responses. After importing, open the trigger to copy the new **HTTP POST URL**.
+> **Import instead of building by hand:** the packaged flow is [`email-poster-send-email-full.power-automate-import.zip`](./schemas/email-poster-send-email-full.power-automate-import.zip). In Power Automate go to **Solutions → Import solution** (or the legacy **Import** on the **My flows** page), upload the zip, keep **Create as new** (the package default), and pick your Office 365 Outlook connection when prompted. It contains the trigger, `MapAttachments`, `Send an email (V2)` and the `200` / `502` responses. After importing, open the trigger to copy the new **HTTP POST URL**.
 
 ### Flow architecture
 
@@ -123,7 +123,7 @@ Covers every parameter exposed by Office 365 Outlook **Send an email (V2)** (`Se
 
 - **Who can trigger the flow:** `Anyone`
 - **Method:** `POST`
-- **Request Body JSON Schema:** copy the whole of [`docs/schemas/custom-send-email-example-full.schema.json`](./schemas/custom-send-email-example-full.schema.json). It declares `from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `html`, `text`, `importance`, `sensitivity`, and `attachments[]` (`filename`, `content`, optional `contentType` / `cid`); only `to` and `subject` are required.
+- **Request Body JSON Schema:** copy the whole of [`docs/schemas/email-poster-send-email-full.schema.json`](./schemas/email-poster-send-email-full.schema.json). It declares `from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `html`, `text`, `importance`, `sensitivity`, and `attachments[]` (`filename`, `content`, optional `contentType` / `cid`); only `to` and `subject` are required.
 
 ### Step 2: Map attachments (`Data Operation → Select`, renamed `MapAttachments`)
 
@@ -179,13 +179,13 @@ Add a parallel **Response** branch with **Settings → Configure run after → h
 
 ### Matching config file: `.email-posterrc.full.json`
 
-Copy [`docs/examples/.email-posterrc.full.json`](./examples/.email-posterrc.full.json) and fill in `postUrl`; drop the `headers` entry, since Power Automate needs no extra token. It pins `preset` to `custom_send_email_example_full` and sets `recipients.serialize` to `semicolon`, so multi-recipient fields reach Outlook in the format it expects. `postUrl` can also come from the `EMAIL_POSTER_POST_URL` env var instead of a file (full list: [install.md](../.agents/skills/email-poster/install.md)).
+Copy [`docs/examples/.email-posterrc.full.json`](./examples/.email-posterrc.full.json) and fill in `postUrl`; drop the `headers` entry, since Power Automate needs no extra token. It pins `preset` to `email_poster_send_email_full` and sets `recipients.serialize` to `semicolon`, so multi-recipient fields reach Outlook in the format it expects. `postUrl` can also come from the `EMAIL_POSTER_POST_URL` env var instead of a file (full list: [install.md](../.agents/skills/email-poster/install.md)).
 
 ### Verify with CLI (multi-recipient + CC + importance + attachment)
 
 ```bash
 npx email-poster send \
-  --preset custom_send_email_example_full \
+  --preset email_poster_send_email_full \
   --serialize semicolon \
   --url "<YOUR_FLOW_URL>" \
   --to "alice@example.com" --to "bob@example.com" \
@@ -200,11 +200,11 @@ Confirm the email arrives with rendered HTML and an intact `readme.md` attachmen
 
 ---
 
-## 3. CustomEventExampleFull — Full Create event (V4)
+## 3. Email Poster · Create Event — Full Create event (V4)
 
 Covers all **22 parameters** of Office 365 Outlook **Create event (V4)** (`V4CalendarPostItem`) plus an optional Microsoft Graph branch for Teams online meetings (`isOnlineMeeting`).
 
-> **Import instead of building by hand:** the packaged flow is [`custom-event-example-full.power-automate-import.zip`](./schemas/custom-event-example-full.power-automate-import.zip) — import steps are the same as for the full email flow in [Section 2](#2-customsendemailexamplefull--full-send-an-email-v2). It covers Steps 1–4 below (resolving the default calendar, creating the event, the `201` / `502` responses); it does not include the optional Teams branch. This package has not been import-tested yet — if the imported flow shows a broken action, compare it with the expressions in Step 3.
+> **Import instead of building by hand:** the packaged flow is [`email-poster-create-event-full.power-automate-import.zip`](./schemas/email-poster-create-event-full.power-automate-import.zip) — import steps are the same as for the full email flow in [Section 2](#2-email-poster--send-email-full--full-send-an-email-v2). It covers Steps 1–4 below (resolving the default calendar, creating the event, the `201` / `502` responses); it does not include the optional Teams branch. This package has not been import-tested yet — if the imported flow shows a broken action, compare it with the expressions in Step 3.
 
 ### Flow architecture (with the optional Teams branch)
 
@@ -225,7 +225,7 @@ Optional Step 5 — a Condition on isOnlineMeeting == true routes to
 
 - **Who can trigger the flow:** `Anyone`
 - **Method:** `POST`
-- **Request Body JSON Schema:** copy the whole of [`docs/schemas/custom-event-example-full.schema.json`](./schemas/custom-event-example-full.schema.json), or print it with `npx email-poster event --print-schema`. Only `subject`, `start`, and `end` are required; every other Create event (V4) field is optional.
+- **Request Body JSON Schema:** copy the whole of [`docs/schemas/email-poster-create-event-full.schema.json`](./schemas/email-poster-create-event-full.schema.json), or print it with `npx email-poster event --print-schema`. Only `subject`, `start`, and `end` are required; every other Create event (V4) field is optional.
 
 ### Step 2: Resolve default calendar (`Get calendars (V2)` + `Filter array`)
 
@@ -338,13 +338,13 @@ In the Graph branch's **Response (`201`)**, include `onlineMeetingUrl`:
 
 ### Matching config file: `event-poster.config.json`
 
-Copy [`docs/examples/event-poster.config.json`](./examples/event-poster.config.json) and fill in `postUrl`; drop the `headers` entry, since Power Automate needs no extra token. It pins `preset` to `custom_event_example_full`, defaults `timeZone` to `UTC`, and serializes attendees with `semicolon`. `postUrl` can also come from the `EMAIL_POSTER_EVENT_POST_URL` env var instead of a file.
+Copy [`docs/examples/event-poster.config.json`](./examples/event-poster.config.json) and fill in `postUrl`; drop the `headers` entry, since Power Automate needs no extra token. It pins `preset` to `email_poster_create_event_full`, defaults `timeZone` to `UTC`, and serializes attendees with `semicolon`. `postUrl` can also come from the `EMAIL_POSTER_EVENT_POST_URL` env var instead of a file.
 
 ### Verify with CLI (event)
 
 ```bash
 npx email-poster event \
-  --preset custom_event_example_full \
+  --preset email_poster_create_event_full \
   --url "<YOUR_EVENT_FLOW_URL>" \
   --subject "Power Automate Event Test" \
   --start "2026-12-21T14:00:00+08:00" \

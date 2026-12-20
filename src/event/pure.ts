@@ -8,6 +8,7 @@ export {
   EventPosterConfigSchema,
   EventFieldMapSchema,
   EVENT_PRESETS,
+  EVENT_PRESET_ALIASES,
   resolveEventFieldMap,
   type EventPosterConfig,
   type EventPosterConfigInput,

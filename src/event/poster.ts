@@ -38,7 +38,7 @@ function formatZodError(issues: ZodIssueLike[]): string {
  * @example
  *   const cal = new EventPoster({
  *     postUrl: process.env.EVENT_WEBHOOK_URL!,
- *     preset: 'custom_event_example_full',
+ *     preset: 'email_poster_create_event_full',
  *   })
  *   const res = await cal.create({
  *     subject: 'Architecture review',

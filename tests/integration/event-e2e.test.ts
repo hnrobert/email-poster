@@ -27,7 +27,7 @@ describe('EventPoster.create (e2e, mocked fetch)', () => {
     return init?.body ? (JSON.parse(init.body) as Record<string, unknown>) : {}
   }
 
-  it('posts custom_event_example_full payload and extracts event metadata from response', async () => {
+  it('posts email_poster_create_event_full payload and extracts event metadata from response', async () => {
     fetchMock.mockResolvedValue(
       jsonRes({
         ok: true,
@@ -43,7 +43,7 @@ describe('EventPoster.create (e2e, mocked fetch)', () => {
 
     const cal = new EventPoster({
       postUrl: 'https://prod-00.westus.logic.azure.com/invoke',
-      preset: 'custom_event_example_full',
+      preset: 'email_poster_create_event_full',
       headers: { Authorization: 'Bearer sec' },
       log: false,
     })
