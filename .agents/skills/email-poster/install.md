@@ -40,10 +40,7 @@ npx email-poster validate --config .email-posterrc.json
 
 Config precedence — `send` / `test`: `.email-posterrc.json` < `EMAIL_POSTER_*` env < `--config <file>` < CLI flags; `event`: `EMAIL_POSTER_EVENT_*` env < `--config <file>` < CLI flags.
 
-Staying current: bare `npx email-poster` is pinned to the first version its
-cache resolved (and to the project's installed version, if any) — see
-[`updating.md`](./updating.md) for moving npx / dependency / Docker consumers
-to the newest release.
+Staying current: bare `npx email-poster` is pinned to the first version its cache resolved (and to the project's installed version, if any) — see [`updating.md`](./updating.md) for moving npx / dependency / Docker consumers to the newest release.
 
 ## Env-only (no code config)
 
@@ -52,17 +49,11 @@ import { send } from 'email-poster' // uses EMAIL_POSTER_* env, lazily
 await send({ to: 'a@b.c', subject: 'Hi', body: 'b' })
 ```
 
-Env vars: `EMAIL_POSTER_POST_URL`, `EMAIL_POSTER_PRESET`, `EMAIL_POSTER_FROM_ADDRESS`,
-`EMAIL_POSTER_HEADERS` (JSON), `EMAIL_POSTER_EXTRA` (JSON), `EMAIL_POSTER_TIMEOUT_MS`,
-`EMAIL_POSTER_SUCCESS_CODES` (csv), `EMAIL_POSTER_RETRY_CODES`, `EMAIL_POSTER_RETRY_MAX_ATTEMPTS`,
-`EMAIL_POSTER_RETRY_BASE_DELAY_MS`, `EMAIL_POSTER_RETRY_MAX_DELAY_MS`,
-`EMAIL_POSTER_PARSE_MESSAGE_ID`, `EMAIL_POSTER_LOG`.
+Env vars: `EMAIL_POSTER_POST_URL`, `EMAIL_POSTER_PRESET`, `EMAIL_POSTER_FROM_ADDRESS`, `EMAIL_POSTER_HEADERS` (JSON), `EMAIL_POSTER_EXTRA` (JSON), `EMAIL_POSTER_TIMEOUT_MS`, `EMAIL_POSTER_SUCCESS_CODES` (csv), `EMAIL_POSTER_RETRY_CODES`, `EMAIL_POSTER_RETRY_MAX_ATTEMPTS`, `EMAIL_POSTER_RETRY_BASE_DELAY_MS`, `EMAIL_POSTER_RETRY_MAX_DELAY_MS`, `EMAIL_POSTER_PARSE_MESSAGE_ID`, `EMAIL_POSTER_LOG`.
 
 Or build explicitly: `import { EmailPoster } from 'email-poster'`; singleton: `import { configure, send } from 'email-poster'`.
 
-`EventPoster.fromEnv()` reads the `EMAIL_POSTER_EVENT_*` set: the same suffixes as the mail
-set, minus `_FROM_ADDRESS` / `_PARSE_MESSAGE_ID`, plus `_CALENDAR_ID`, `_TIME_ZONE`,
-`_PARSE_RESPONSE`.
+`EventPoster.fromEnv()` reads the `EMAIL_POSTER_EVENT_*` set: the same suffixes as the mail set, minus `_FROM_ADDRESS` / `_PARSE_MESSAGE_ID`, plus `_CALENDAR_ID`, `_TIME_ZONE`, `_PARSE_RESPONSE`.
 
 ## Nuxt 3
 
@@ -129,8 +120,7 @@ app.post('/mail', createMailRoute(poster))
 
 ## Calendar events (`EventPoster`)
 
-The adapters above wrap `EmailPoster` only. For calendar events, construct `EventPoster`
-directly — `create()` validates, POSTs, and returns the parsed event:
+The adapters above wrap `EmailPoster` only. For calendar events, construct `EventPoster` directly — `create()` validates, POSTs, and returns the parsed event:
 
 ```ts
 import { EventPoster } from 'email-poster'
@@ -150,8 +140,7 @@ const res = await calendar.create({
 // res.eventId, res.webLink
 ```
 
-To build the Power Automate flow that receives these posts, follow
-[`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md).
+To build the Power Automate flow that receives these posts, follow [`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md).
 
 ## HTML template (optional subpath)
 
@@ -163,12 +152,7 @@ const html = renderEmail('code', { code: '123456', hintHtml: '<p>Expires in 10 m
 // pass `html` as the `body` with type:'html'
 ```
 
-Six themed presets — `card`, `code` (verification codes), `welcome`, `receipt` (line-item
-table), `alert` (success/warning/error/info), `plain` — take content + one `EmailTheme`
-(brand, logo, primaryColor, footer, extraCss); markup, inline styles, CTA contrast, and dark
-mode are handled for you. `renderX(...)` exports exist per preset, plus `renderEmailCard`
-(legacy single-template helper, unchanged), `EMAIL_TEMPLATES`, and a trailing custom
-`template` argument on every renderer. Full API → `reference.md`, "HTML email templates".
+Six themed presets — `card`, `code` (verification codes), `welcome`, `receipt` (line-item table), `alert` (success/warning/error/info), `plain` — take content + one `EmailTheme` (brand, logo, primaryColor, footer, extraCss); markup, inline styles, CTA contrast, and dark mode are handled for you. `renderX(...)` exports exist per preset, plus `renderEmailCard` (legacy single-template helper, unchanged), `EMAIL_TEMPLATES`, and a trailing custom `template` argument on every renderer. Full API → `reference.md`, "HTML email templates".
 
 ## Visual editor (Vue 3) subpath
 
@@ -176,16 +160,10 @@ mode are handled for you. `renderX(...)` exports exist per preset, plus `renderE
 import { MailInterfaceEditor, useMailInterfaceEditor } from 'email-poster/vue'
 ```
 
-A restyle-able `<MailInterfaceEditor>` SFC — field-map editor with live payload preview,
-detect-from-sample, import/export, and a saved **post-schemas** library (switch/add/rename/delete)
-— plus a headless `useMailInterfaceEditor()` composable for fully custom UI. Browser-safe: it
-depends only on `vue` (peer, `^3.4`) and `email-poster/pure`. The SFC ships as source, so add this
-one line to your Vite/Nuxt config so Vite's `optimizeDeps` doesn't skip compiling it:
+A restyle-able `<MailInterfaceEditor>` SFC — field-map editor with live payload preview, detect-from-sample, import/export, and a saved **post-schemas** library (switch/add/rename/delete) — plus a headless `useMailInterfaceEditor()` composable for fully custom UI. Browser-safe: it depends only on `vue` (peer, `^3.4`) and `email-poster/pure`. The SFC ships as source, so add this one line to your Vite/Nuxt config so Vite's `optimizeDeps` doesn't skip compiling it:
 
 ```ts
 vite: { optimizeDeps: { exclude: ['email-poster'] } }
 ```
 
-> A "post schema" here is a saved `FieldMap` (the webhook *payload structure*) — not an email body
-> template (the HTML rendering lives in `email-poster/template`). Full props/emits/slots/API →
-> `reference.md`, "Visual editor: `email-poster/vue`".
+> A "post schema" here is a saved `FieldMap` (the webhook *payload structure*) — not an email body template (the HTML rendering lives in `email-poster/template`). Full props/emits/slots/API → `reference.md`, "Visual editor: `email-poster/vue`".

@@ -2,19 +2,11 @@
 
 > Schema-driven transactional email and calendar events over HTTP POST webhooks — SMToGo, Power Automate, custom JSON, or any webhook gateway.
 
-[![CI](https://github.com/hnrobert/email-poster/actions/workflows/ci.yml/badge.svg)](https://github.com/hnrobert/email-poster/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/email-poster.svg)](https://www.npmjs.com/package/email-poster)
-[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/hnrobert/email-poster/actions/workflows/ci.yml/badge.svg)](https://github.com/hnrobert/email-poster/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/email-poster.svg)](https://www.npmjs.com/package/email-poster) [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Declare how logical fields `{ to, subject, body, type }` map onto the JSON keys your
-downstream expects (or pick a preset), then **one `send()` call** validates → assembles →
-POSTs → parses the messageId. The same engine drives `EventPoster` for calendar events
-(Power Automate **Create event (V4)**). Built-in timeout, exponential-backoff retry, abort
-support, an opt-in SSRF guard, lifecycle hooks, HTML template rendering, a CLI, and thin
-framework adapters (Nuxt / NestJS / Hono).
+Declare how logical fields `{ to, subject, body, type }` map onto the JSON keys your downstream expects (or pick a preset), then **one `send()` call** validates → assembles → POSTs → parses the messageId. The same engine drives `EventPoster` for calendar events (Power Automate **Create event (V4)**). Built-in timeout, exponential-backoff retry, abort support, an opt-in SSRF guard, lifecycle hooks, HTML template rendering, a CLI, and thin framework adapters (Nuxt / NestJS / Hono).
 
-This consolidates the duplicated `sendViaPost` `fetch(...)` block found across services that
-relay mail through a webhook instead of speaking SMTP directly.
+This consolidates the duplicated `sendViaPost` `fetch(...)` block found across services that relay mail through a webhook instead of speaking SMTP directly.
 
 - **Framework-agnostic core** (pure `fetch`, Node ≥ 18, no native deps).
 - **Schema-driven** with [Zod](https://zod.dev) — the only runtime dependency.
@@ -53,16 +45,13 @@ console.log(res.messageId, res.status)
 | `custom_send_email_example_simple` | `{ email, subject, content }` | `CustomSendEmailExampleSimple` — minimal webhook trigger |
 | `custom_send_email_example_full` | `{ from, to, cc, bcc, replyTo, subject, html \| text, attachments, importance, sensitivity }` | `CustomSendEmailExampleFull` — Power Automate Send an email (V2) webhook (superset of `smtogo`) |
 
-`EventPoster` ships one preset, `custom_event_example_full` (`CustomEventExampleFull`) — see
-[Calendar events](#calendar-events-eventposter).
+`EventPoster` ships one preset, `custom_event_example_full` (`CustomEventExampleFull`) — see [Calendar events](#calendar-events-eventposter).
 
-For the Flow side, follow the [Power Automate guide](./docs/power-automate.md); ready-to-paste
-Trigger JSON Schemas and sample payloads for every preset live in [`docs/schemas/`](./docs/schemas/).
+For the Flow side, follow the [Power Automate guide](./docs/power-automate.md); ready-to-paste Trigger JSON Schemas and sample payloads for every preset live in [`docs/schemas/`](./docs/schemas/).
 
 ## Custom field mapping
 
-If no preset fits, declare your own map. Use a single `body` key **or** split
-`bodyHtml`/`bodyText` (picked by `input.type`) — never both.
+If no preset fits, declare your own map. Use a single `body` key **or** split `bodyHtml`/`bodyText` (picked by `input.type`) — never both.
 
 ```ts
 new EmailPoster({
@@ -110,25 +99,20 @@ new EmailPoster({
 
 ## Size limits & send logging
 
-**Length caps are opt-in.** By default the library applies **no** size limits —
-HTML bodies with inlined base64 images routinely run to hundreds of KB. Set
-`limits` only when your downstream webhook wants them enforced:
+**Length caps are opt-in.** By default the library applies **no** size limits — HTML bodies with inlined base64 images routinely run to hundreds of KB. Set `limits` only when your downstream webhook wants them enforced:
 
 ```ts
 new EmailPoster({ postUrl, limits: { maxLenSubject: 200, maxLenBody: 50_000 } })
 ```
 
-**Every send logs one terminal line by default** (success via stdout, failure
-via stderr; body never printed, subject truncated to 80 chars), so outbound
-mail is never silent:
+**Every send logs one terminal line by default** (success via stdout, failure via stderr; body never printed, subject truncated to 80 chars), so outbound mail is never silent:
 
 ```text
 [email-poster] sent → to=a@b.c subject="Welcome!" status=202 messageId=abc (143ms)
 [email-poster] send FAILED → to=a@b.c subject="Hi" code=REQUEST_FAILED status=503 (2.1s)
 ```
 
-Silence it with `log: false` (or `EMAIL_POSTER_LOG=false`). The CLI passes
-`log: false` itself — it prints its own result lines.
+Silence it with `log: false` (or `EMAIL_POSTER_LOG=false`). The CLI passes `log: false` itself — it prints its own result lines.
 
 ## Reliability
 
@@ -138,8 +122,7 @@ Silence it with `log: false` (or `EMAIL_POSTER_LOG=false`). The CLI passes
   await mail.send(input, { signal: ctrl.signal, timeoutMs: 5_000 })
   ```
 
-- **Retry** with full-jitter exponential backoff on configurable status codes + network errors.
-  External abort → `ABORTED` (never retried); internal timeout → `TIMEOUT` (retried).
+- **Retry** with full-jitter exponential backoff on configurable status codes + network errors. External abort → `ABORTED` (never retried); internal timeout → `TIMEOUT` (retried).
 - **Errors** are `EmailPosterError { code, status?, detail?, requestId? }`:
 
   ```ts
@@ -153,9 +136,7 @@ Silence it with `log: false` (or `EMAIL_POSTER_LOG=false`). The CLI passes
 
 ## SSRF guard (opt-in, off by default)
 
-Only enable if `postUrl` may be influenced by user input. Literal private IPs are blocked
-via `node:net.BlockList` (RFC1918/loopback/link-local/CGNAT/ULA); pass a `resolver`
-(`dns/promises.lookup`-style) to also catch hostnames that resolve to private IPs.
+Only enable if `postUrl` may be influenced by user input. Literal private IPs are blocked via `node:net.BlockList` (RFC1918/loopback/link-local/CGNAT/ULA); pass a `resolver` (`dns/promises.lookup`-style) to also catch hostnames that resolve to private IPs.
 
 ```ts
 import { lookup } from 'node:dns/promises'
@@ -179,11 +160,7 @@ const limiter = slidingWindow({ windowMs: 60_000, max: 30 })
 if (limiter.tryTake()) await send({ to: 'a@b.c', subject: 'Hi', body: 'b' })
 ```
 
-**`createEmailLimiter`** — the transactional-email throttle: sliding-window
-counters in two independent dimensions, per recipient address (keyed by flow,
-default 1/min · 10/day) and per sender account (aggregated across flows,
-default 6/min · 24/day). Results carry `retryInSeconds` and a `warning` once
-the daily count nears the cap:
+**`createEmailLimiter`** — the transactional-email throttle: sliding-window counters in two independent dimensions, per recipient address (keyed by flow, default 1/min · 10/day) and per sender account (aggregated across flows, default 6/min · 24/day). Results carry `retryInSeconds` and a `warning` once the daily count nears the cap:
 
 ```ts
 import { createEmailLimiter, emailLimitErrorMessage } from 'email-poster'
@@ -195,9 +172,7 @@ if (!limit.allowed) throw new HttpError(429, emailLimitErrorMessage(limit))
 if (limit.warning) toast(limit.warning) // "Heads up: this address is limited to 10 emails per day."
 ```
 
-In-memory and single-instance (one process = one set of counters); every field
-of the result is data, so you control the error shape — `emailLimitErrorMessage`
-just supplies ready-to-serve wording (429-style).
+In-memory and single-instance (one process = one set of counters); every field of the result is data, so you control the error shape — `emailLimitErrorMessage` just supplies ready-to-serve wording (429-style).
 
 ## Config sources & singleton
 
@@ -207,9 +182,7 @@ configure({ postUrl: process.env.MAIL_WEBHOOK_URL!, preset: 'smtogo' }) // wins 
 await send({ to: 'a@b.c', subject: 'Hi', body: 'b' })                    // uses default poster
 ```
 
-Without `configure()`, the default poster is built lazily from `EMAIL_POSTER_*` env vars;
-`EventPoster.fromEnv()` reads the matching `EMAIL_POSTER_EVENT_*` set (both lists are in the
-[Agent Skill reference](./.agents/skills/email-poster/reference.md)).
+Without `configure()`, the default poster is built lazily from `EMAIL_POSTER_*` env vars; `EventPoster.fromEnv()` reads the matching `EMAIL_POSTER_EVENT_*` set (both lists are in the [Agent Skill reference](./.agents/skills/email-poster/reference.md)).
 
 ## Hooks
 
@@ -224,16 +197,11 @@ new EmailPoster({
 })
 ```
 
-`beforeSend` may return a rewritten `{ payload, headers }` (applied once before the first
-attempt). `afterSend`/`onError` are fire-and-forget; hook errors are warned, never thrown.
+`beforeSend` may return a rewritten `{ payload, headers }` (applied once before the first attempt). `afterSend`/`onError` are fire-and-forget; hook errors are warned, never thrown.
 
 ## Calendar events (`EventPoster`)
 
-`EventPoster` (exported from `email-poster` and `email-poster/event`; browser-safe
-schema/payload helpers in `email-poster/pure`) runs the same schema-driven HTTP POST pipeline
-for calendar events — Zod validation, timeout, retries, SSRF guard, hooks, logging — covering
-all 22 parameters of Power Automate Office 365 Outlook **Create event (V4)** plus optional
-Microsoft Graph online-meeting fields.
+`EventPoster` (exported from `email-poster` and `email-poster/event`; browser-safe schema/payload helpers in `email-poster/pure`) runs the same schema-driven HTTP POST pipeline for calendar events — Zod validation, timeout, retries, SSRF guard, hooks, logging — covering all 22 parameters of Power Automate Office 365 Outlook **Create event (V4)** plus optional Microsoft Graph online-meeting fields.
 
 | Preset | Payload | Use when |
 | --- | --- | --- |
@@ -261,26 +229,19 @@ const res = await calendar.create({
 console.log(res.eventId, res.webLink)
 ```
 
-`create()` validates before any network call and throws `EmailPosterError` with
-`VALIDATION_FAILED` when:
+`create()` validates before any network call and throws `EmailPosterError` with `VALIDATION_FAILED` when:
 
 - `start` / `end` are not ISO 8601 date-times, or `end` is not after `start`.
 - `isAllDay: true` spans less than 24 hours (a `Create event (V4)` requirement).
 - An attendee is not a valid email address, or the attendee count exceeds `attendees.maxLength`.
-- `recurrenceEnd` and `numberOfOccurrences` are both set, either is set without a
-  `recurrence`, or `selectedDaysOfWeek` is used with a recurrence other than `weekly`.
+- `recurrenceEnd` and `numberOfOccurrences` are both set, either is set without a `recurrence`, or `selectedDaysOfWeek` is used with a recurrence other than `weekly`.
 - An optional `limits` cap is exceeded.
 
-Every field is listed in the [Agent Skill reference](./.agents/skills/email-poster/reference.md);
-the Flow that receives these posts is built step by step in the
-[Power Automate guide](./docs/power-automate.md).
+Every field is listed in the [Agent Skill reference](./.agents/skills/email-poster/reference.md); the Flow that receives these posts is built step by step in the [Power Automate guide](./docs/power-automate.md).
 
 ## HTML template (optional subpath)
 
-Browser-safe rendering (no `node:` imports) for the email **body** — the HTML the recipient
-sees. Supply content + an [`EmailTheme`](#theming); the presets handle all markup, inline
-styles, and dark mode. (These are email *body templates* — unrelated to the *post-schema
-presets* in `email-poster/pure`, which describe the webhook JSON payload.)
+Browser-safe rendering (no `node:` imports) for the email **body** — the HTML the recipient sees. Supply content + an [`EmailTheme`](#theming); the presets handle all markup, inline styles, and dark mode. (These are email *body templates* — unrelated to the *post-schema presets* in `email-poster/pure`, which describe the webhook JSON payload.)
 
 ```ts
 import { renderEmail } from 'email-poster/template'
@@ -318,10 +279,7 @@ const theme: EmailTheme = {
 }
 ```
 
-The CTA button (and the `welcome` badge) automatically pick a readable foreground for
-`primaryColor` via perceived-luminance contrast (`readableForeground`), and `primaryColor` is
-whitelisted through `safeColor` — anything that isn't a plain hex falls back to the default
-yellow, so a hostile color string can never inject CSS.
+The CTA button (and the `welcome` badge) automatically pick a readable foreground for `primaryColor` via perceived-luminance contrast (`readableForeground`), and `primaryColor` is whitelisted through `safeColor` — anything that isn't a plain hex falls back to the default yellow, so a hostile color string can never inject CSS.
 
 ### Theme Presets
 
@@ -334,10 +292,7 @@ yellow, so a hostile color string can never inject CSS.
 | `alert` | `renderAlertEmail` | `{ level?: 'success'\|'warning'\|'error'\|'info', title, bodyHtml, details?: string[], action…, preheader? }` |
 | `plain` | `renderPlainEmail` | `{ bodyHtml, preheader? }` — no card chrome at all |
 
-`actionLabel`/`actionUrl` render a primary-color CTA when **both** are present; `preheader`
-is the hidden inbox preview text. `renderEmail(name, content, theme?)` dispatches by name
-(unknown name → `TypeError`); each renderer is also exported directly, and `EMAIL_TEMPLATES`
-maps name → template string.
+`actionLabel`/`actionUrl` render a primary-color CTA when **both** are present; `preheader` is the hidden inbox preview text. `renderEmail(name, content, theme?)` dispatches by name (unknown name → `TypeError`); each renderer is also exported directly, and `EMAIL_TEMPLATES` maps name → template string.
 
 ```ts
 import { renderAlertEmail, renderReceiptEmail } from 'email-poster/template'
@@ -352,9 +307,7 @@ renderReceiptEmail({ title: 'Your order', rows: [{ label: 'Ticket', value: '¥12
 
 ### Custom templates
 
-Every renderer accepts a trailing `template` string — the escape hatch. Start from an exported
-`*_TEMPLATE` (or compose a whole shell with `EMAIL_SHELL` + `composeShellTemplate(fragment)`)
-and edit:
+Every renderer accepts a trailing `template` string — the escape hatch. Start from an exported `*_TEMPLATE` (or compose a whole shell with `EMAIL_SHELL` + `composeShellTemplate(fragment)`) and edit:
 
 ```ts
 import { renderCodeEmail, CODE_TEMPLATE, escapeHtml } from 'email-poster/template'
@@ -363,36 +316,17 @@ const mine = CODE_TEMPLATE.replace('letter-spacing: 10px', 'letter-spacing: 6px'
 const html = renderCodeEmail({ code: '123456' }, theme, mine)
 ```
 
-`EMAIL_SHELL` tokens: `{{PREHEADER}}` `{{TITLE}}` `{{BRAND_TITLE}}` `{{BRAND_SUBTITLE}}`
-`{{LOGO_BLOCK}}` `{{CONTENT}}` `{{FOOTER_HTML}}` `{{EXTRA_CSS}}` — plus `{{PRIMARY_COLOR}}` /
-`{{PRIMARY_INK}}` provided via `shellVars()` for shells that want theme-colored chrome. The
-primitives are exported too: `renderTemplate(tpl, escapedVars, rawVars)` and `escapeHtml`.
+`EMAIL_SHELL` tokens: `{{PREHEADER}}` `{{TITLE}}` `{{BRAND_TITLE}}` `{{BRAND_SUBTITLE}}` `{{LOGO_BLOCK}}` `{{CONTENT}}` `{{FOOTER_HTML}}` `{{EXTRA_CSS}}` — plus `{{PRIMARY_COLOR}}` / `{{PRIMARY_INK}}` provided via `shellVars()` for shells that want theme-colored chrome. The primitives are exported too: `renderTemplate(tpl, escapedVars, rawVars)` and `escapeHtml`.
 
 ### Escaping & dark mode
 
-**Escaped automatically** (safe for text/attributes): `title`, `brandTitle`, `brandSubtitle`,
-`badgeText`, `code`, `preheader`, receipt labels/values, alert `details[]`, `actionLabel`, and
-all URLs (`actionUrl`, `logo`, `titleIconUrl`, `heroImageUrl`).
-**Raw — trusted HTML you supply:** `bodyHtml`, `leadHtml`, `hintHtml`, `noteHtml`,
-`footerHtml`, `extraCss`.
-**Dark mode:** light by default, dark via `prefers-color-scheme` (`!important` class
-overrides; all critical styling stays inline). Clients without media-query support —
-notably Outlook desktop — show the light version.
+**Escaped automatically** (safe for text/attributes): `title`, `brandTitle`, `brandSubtitle`, `badgeText`, `code`, `preheader`, receipt labels/values, alert `details[]`, `actionLabel`, and all URLs (`actionUrl`, `logo`, `titleIconUrl`, `heroImageUrl`). **Raw — trusted HTML you supply:** `bodyHtml`, `leadHtml`, `hintHtml`, `noteHtml`, `footerHtml`, `extraCss`. **Dark mode:** light by default, dark via `prefers-color-scheme` (`!important` class overrides; all critical styling stays inline). Clients without media-query support — notably Outlook desktop — show the light version.
 
 ## Visual field-map editor (Vue, optional subpath)
 
-`email-poster/vue` ships a dependency-free, fully restyle-able **visual editor** for the
-`fields` map — the JSON you'd otherwise hand-write. Drop it into an admin UI so operators can
-pick a preset, map each logical field to a downstream key, watch a live payload preview, detect a
-map from a pasted sample request, or **import one from a JSON Schema** (an email-poster
-InterfaceDef, a standard draft-07 schema, or a webhook trigger schema — including Power
-Automate-style ones). It also manages a **post-schemas library** (switch / add / rename /
-delete; editing the active schema updates it) so common field maps are one click away. Built on
-the browser-safe `email-poster/pure` subset (no `node:` builtins, no transport) — safe for the
-client bundle. Requires **Vue ≥ 3.4**.
+`email-poster/vue` ships a dependency-free, fully restyle-able **visual editor** for the `fields` map — the JSON you'd otherwise hand-write. Drop it into an admin UI so operators can pick a preset, map each logical field to a downstream key, watch a live payload preview, detect a map from a pasted sample request, or **import one from a JSON Schema** (an email-poster InterfaceDef, a standard draft-07 schema, or a webhook trigger schema — including Power Automate-style ones). It also manages a **post-schemas library** (switch / add / rename / delete; editing the active schema updates it) so common field maps are one click away. Built on the browser-safe `email-poster/pure` subset (no `node:` builtins, no transport) — safe for the client bundle. Requires **Vue ≥ 3.4**.
 
-> **One bit of config required.** The editor ships as `.vue` source (your Vite/Nuxt compiles
-> it), and esbuild can't pre-bundle `.vue` — so exclude the package from dep optimization:
+> **One bit of config required.** The editor ships as `.vue` source (your Vite/Nuxt compiles it), and esbuild can't pre-bundle `.vue` — so exclude the package from dep optimization:
 >
 > ```ts
 > // nuxt.config.ts / vite.config.ts
@@ -422,29 +356,15 @@ const saving = ref(false)
 </template>
 ```
 
-Events (wire to **your own** toast — the editor ships no UI framework): `detected`, `imported`,
-`success` each carry `{ message, count?, fields? }`; `error` carries `{ message }`;
-`schema-active` carries `{ id, name }`; `schemas-change` carries `{ schemas }`.
+Events (wire to **your own** toast — the editor ships no UI framework): `detected`, `imported`, `success` each carry `{ message, count?, fields? }`; `error` carries `{ message }`; `schema-active` carries `{ id, name }`; `schemas-change` carries `{ schemas }`.
 
 ### Post-schemas library
 
-A **post schema** is a named `FieldMap` — a saved mapping of logical email field → downstream JSON
-key that defines the *payload structure* of the POST webhook. It is **not** an email body template
-(the HTML/text rendering lives in `email-poster/template`); these schemas only describe the webhook
-payload, so the two are kept separate.
+A **post schema** is a named `FieldMap` — a saved mapping of logical email field → downstream JSON key that defines the *payload structure* of the POST webhook. It is **not** an email body template (the HTML/text rendering lives in `email-poster/template`); these schemas only describe the webhook payload, so the two are kept separate.
 
-By default the editor shows a **schema manager** above the field rows — a list of named field
-maps the operator can switch between, add to, rename, and delete. Editing the fields of the active
-schema writes back to it automatically (so a schema stays in sync with what you last edited).
+By default the editor shows a **schema manager** above the field rows — a list of named field maps the operator can switch between, add to, rename, and delete. Editing the fields of the active schema writes back to it automatically (so a schema stays in sync with what you last edited).
 
-**The consuming application owns schema storage** — not the browser. Persistence goes through a
-`storage` adapter the consumer provides, and the package ships a localStorage adapter as a
-ready-made default. For a server app the intended pattern is a **custom adapter that loads/saves
-against your own backend** (database / API), so schemas are shared across operators and survive
-a browser switch rather than living in one browser's `localStorage`. The library seeds, the first
-time only, from the package's built-ins (`SMToGo` / `Resend-like` /
-`CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) —
-the same shapes as the presets — unless the consumer opts out.
+**The consuming application owns schema storage** — not the browser. Persistence goes through a `storage` adapter the consumer provides, and the package ships a localStorage adapter as a ready-made default. For a server app the intended pattern is a **custom adapter that loads/saves against your own backend** (database / API), so schemas are shared across operators and survive a browser switch rather than living in one browser's `localStorage`. The library seeds, the first time only, from the package's built-ins (`SMToGo` / `Resend-like` / `CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) — the same shapes as the presets — unless the consumer opts out.
 
 ```vue
 <MailInterfaceEditor v-model="fieldMap" :disabled="saving" />
@@ -458,11 +378,7 @@ the same shapes as the presets — unless the consumer opts out.
 | `storageKey` | `'ep-mail-schemas'` | `localStorage` key for the built-in adapter. |
 | `schemaStore` | *(internal)* | Inject your own `useSchemaStore()` — to share one store across components or swap the storage adapter (e.g. a server-backed one). |
 
-The store is the consumer's storage for schemas; `v-model` is the active field map your server
-persists. They're decoupled by design: the library is a palette of field maps, and the selected
-one's fields flow out through `v-model`. To persist schemas somewhere other than `localStorage`
-— your own backend, an in-memory spy for tests, or not at all — build the store yourself and pass
-it in:
+The store is the consumer's storage for schemas; `v-model` is the active field map your server persists. They're decoupled by design: the library is a palette of field maps, and the selected one's fields flow out through `v-model`. To persist schemas somewhere other than `localStorage` — your own backend, an in-memory spy for tests, or not at all — build the store yourself and pass it in:
 
 ```ts
 import { MailInterfaceEditor, useSchemaStore, DEFAULT_SCHEMAS } from 'email-poster/vue'
@@ -479,19 +395,15 @@ const store = useSchemaStore({
 // in-memory only (e.g. tests): storage: false
 ```
 
-> **SSR (Nuxt):** the editor touches the DOM (file inputs, focus), so wrap it in `<ClientOnly>`.
-> When you back the store with your own backend, guard the adapter's load/save with
-> `import.meta.client` so no backend I/O fires during server-side render.
+> **SSR (Nuxt):** the editor touches the DOM (file inputs, focus), so wrap it in `<ClientOnly>`. When you back the store with your own backend, guard the adapter's load/save with `import.meta.client` so no backend I/O fires during server-side render.
 
 ### Styling — works with or without Tailwind / shadcn
 
-Plain HTML + `.ep-*` classes, themed by `--ep-*` CSS variables. Defaults live under
-`:where(.ep-editor)` (zero specificity), so any override wins. Four ways to restyle:
+Plain HTML + `.ep-*` classes, themed by `--ep-*` CSS variables. Defaults live under `:where(.ep-editor)` (zero specificity), so any override wins. Four ways to restyle:
 
 1. **Remap `--ep-*` to your tokens** — also gives you dark mode for free (example below).
 2. Target `.ep-*` classes directly (scoped styles may need higher specificity).
-3. Replace whole sections via named slots: `#header`, `#presets`, `#schemas`, `#fields`,
-   `#field` (per row), `#group-label`, `#preview`, `#detect`, `#actions`.
+3. Replace whole sections via named slots: `#header`, `#presets`, `#schemas`, `#fields`, `#field` (per row), `#group-label`, `#preview`, `#detect`, `#actions`.
 4. Pass a root `class` through to `.ep-editor`.
 
 For a shadcn / Tailwind theme, point the variables at your tokens:
@@ -513,19 +425,11 @@ For a shadcn / Tailwind theme, point the variables at your tokens:
 
 All logic, zero markup:
 
-- `useMailInterfaceEditor(modelValue)` — the field-map editor: returns `{ fields, setField,
-  applyPreset, activePreset, payloadPreview, runDetect, exportDef, exportSchema, onImportFile, … }`.
-- `useSchemaStore({ defaults?, storage?, storageKey? })` — the post-schemas library (CRUD +
-  persistence). The consumer owns storage via the `storage` adapter (localStorage by default; pass
-  your own to back it with a backend). Returns `{ schemas, activeId, addSchema, renameSchema,
-  deleteSchema, updateSchemaFields, duplicateSchema, resetToDefaults, … }`. Importing the
-  built-in seed is opt-in: pass `defaults: DEFAULT_SCHEMAS` to use it, or omit to start empty.
-- `useSchemaEditorBinding(modelValue, onUpdateModelValue, options?)` — wires the editor to a
-  schema store (the logic the SFC's schema manager uses), so a fully custom UI gets
-  switch/add/rename/delete/modify for free.
+- `useMailInterfaceEditor(modelValue)` — the field-map editor: returns `{ fields, setField, applyPreset, activePreset, payloadPreview, runDetect, exportDef, exportSchema, onImportFile, … }`.
+- `useSchemaStore({ defaults?, storage?, storageKey? })` — the post-schemas library (CRUD + persistence). The consumer owns storage via the `storage` adapter (localStorage by default; pass your own to back it with a backend). Returns `{ schemas, activeId, addSchema, renameSchema, deleteSchema, updateSchemaFields, duplicateSchema, resetToDefaults, … }`. Importing the built-in seed is opt-in: pass `defaults: DEFAULT_SCHEMAS` to use it, or omit to start empty.
+- `useSchemaEditorBinding(modelValue, onUpdateModelValue, options?)` — wires the editor to a schema store (the logic the SFC's schema manager uses), so a fully custom UI gets switch/add/rename/delete/modify for free.
 
-Full return shapes, the SFC's props/emits/slots, and the complete `--ep-*` variable list are in the
-[Agent Skill reference](./.agents/skills/email-poster/reference.md).
+Full return shapes, the SFC's props/emits/slots, and the complete `--ep-*` variable list are in the [Agent Skill reference](./.agents/skills/email-poster/reference.md).
 
 ## CLI
 
@@ -556,13 +460,9 @@ npx email-poster install-skill all   # install the bundled Agent Skill for every
 
 Run `npx email-poster --help` for the full flag list.
 
-Config precedence — `send` / `test`: `.email-posterrc.json` < `EMAIL_POSTER_*` env <
-`--config <file>` < flags; `event`: `EMAIL_POSTER_EVENT_*` env < `--config <file>` < flags.
+Config precedence — `send` / `test`: `.email-posterrc.json` < `EMAIL_POSTER_*` env < `--config <file>` < flags; `event`: `EMAIL_POSTER_EVENT_*` env < `--config <file>` < flags.
 
-> **npx caches.** A bare `npx email-poster` sticks to the first version it ever resolved on
-> your machine (and inside a project it runs that project's installed version). For the
-> newest release use `npx email-poster@latest` — see the
-> [updating guide](./.agents/skills/email-poster/updating.md) for every consumer type.
+> **npx caches.** A bare `npx email-poster` sticks to the first version it ever resolved on your machine (and inside a project it runs that project's installed version). For the newest release use `npx email-poster@latest` — see the [updating guide](./.agents/skills/email-poster/updating.md) for every consumer type.
 
 ## Framework adapters
 
@@ -579,17 +479,11 @@ import { createMailRoute } from 'email-poster/adapters/hono'
 app.post('/mail', createMailRoute(poster))
 ```
 
-Runnable examples — minimal send, custom fields, each adapter, the full Send Email and
-Create Event shapes — live in [`docs/examples/`](./docs/examples/). See the
-[`.agents/skills/email-poster/`](./.agents/skills/email-poster) directory for an
-[Agent Skill](https://agentskills.io) with a preset decision tree, full reference, and
-copy-paste framework wiring.
+Runnable examples — minimal send, custom fields, each adapter, the full Send Email and Create Event shapes — live in [`docs/examples/`](./docs/examples/). See the [`.agents/skills/email-poster/`](./.agents/skills/email-poster) directory for an [Agent Skill](https://agentskills.io) with a preset decision tree, full reference, and copy-paste framework wiring.
 
 ### Install the skill for your AI agent
 
-The skill ships at `.agents/skills/email-poster/` — a directory convention the open
-[`npx skills`](https://github.com/vercel-labs/skills) CLI (skills.sh) recognizes and scans.
-Install it three ways, pick whichever fits your setup:
+The skill ships at `.agents/skills/email-poster/` — a directory convention the open [`npx skills`](https://github.com/vercel-labs/skills) CLI (skills.sh) recognizes and scans. Install it three ways, pick whichever fits your setup:
 
 ```bash
 # 1. From the GitHub repo (recommended — `npx skills` pulls from git, not node_modules):

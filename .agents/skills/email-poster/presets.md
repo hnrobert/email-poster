@@ -1,12 +1,8 @@
 # Presets — exact JSON each emits
 
-> These are **post-schema presets** — webhook payload field maps. They have nothing to do with
-> the preset HTML **email body templates** (`card`/`code`/`welcome`/…) in
-> `email-poster/template`; see `reference.md`, "HTML email templates".
+> These are **post-schema presets** — webhook payload field maps. They have nothing to do with the preset HTML **email body templates** (`card`/`code`/`welcome`/…) in `email-poster/template`; see `reference.md`, "HTML email templates".
 
-Email presets are shown for `send({ to: 'a@b.c', subject: 'Hi', body: '<b>X</b>' })` with
-`fromAddress: 'f@x.com'` where the preset maps `from`. Optional keys appear only when you
-pass them.
+Email presets are shown for `send({ to: 'a@b.c', subject: 'Hi', body: '<b>X</b>' })` with `fromAddress: 'f@x.com'` where the preset maps `from`. Optional keys appear only when you pass them.
 
 ## `smtogo` (default)
 
@@ -16,8 +12,7 @@ Field map: `{ from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html' }`
 { "from": "f@x.com", "to": "a@b.c", "subject": "Hi", "html": "<b>X</b>" }
 ```
 
-Matches the smtogo gateway and the `sendViaPost` "smtogo" branch. Single HTML body; a
-`type: 'text'` send throws `VALIDATION_FAILED` (no `bodyText` key).
+Matches the smtogo gateway and the `sendViaPost` "smtogo" branch. Single HTML body; a `type: 'text'` send throws `VALIDATION_FAILED` (no `bodyText` key).
 
 ## `generic`
 
@@ -27,8 +22,7 @@ Field map: `{ from: 'from', to: 'to', subject: 'subject', bodyHtml: 'html', body
 { "from": "f@x.com", "to": "a@b.c", "subject": "Hi", "html": "<b>X</b>" }
 ```
 
-With `type: 'text'` it instead emits `{ ..., "text": "<body>" }` (no `html` key). Resend-like
-dual-body gateways.
+With `type: 'text'` it instead emits `{ ..., "text": "<body>" }` (no `html` key). Resend-like dual-body gateways.
 
 ## `custom_send_email_example_simple` (`CustomSendEmailExampleSimple`)
 
@@ -44,9 +38,7 @@ Single `body` key, so both `text` and `html` go into `content`; no `from` by def
 
 Field map: `{ from: 'from', to: 'to', cc: 'cc', bcc: 'bcc', replyTo: 'replyTo', subject: 'subject', bodyHtml: 'html', bodyText: 'text', attachments: 'attachments', importance: 'importance', sensitivity: 'sensitivity' }`
 
-Superset of `smtogo` covering every Power Automate **Send an email (V2)** parameter. With
-`recipients: { serialize: 'semicolon' }`, `to: ['a@b.c', 'd@e.f']`, `cc`, `bcc`, `replyTo`,
-`importance: 'High'`, `sensitivity: 'Normal'`, and one attachment, it emits:
+Superset of `smtogo` covering every Power Automate **Send an email (V2)** parameter. With `recipients: { serialize: 'semicolon' }`, `to: ['a@b.c', 'd@e.f']`, `cc`, `bcc`, `replyTo`, `importance: 'High'`, `sensitivity: 'Normal'`, and one attachment, it emits:
 
 ```json
 {
@@ -65,10 +57,7 @@ Superset of `smtogo` covering every Power Automate **Send an email (V2)** parame
 
 ## `custom_event_example_full` (`CustomEventExampleFull`)
 
-Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Power Automate
-**Create event (V4)** fields plus optional `isOnlineMeeting` / `onlineMeetingProvider`.
-Unset fields are omitted; enums are lowercased and weekdays deduped. For the `create()` call
-in `SKILL.md`, section 4, it emits:
+Used with `EventPoster` (`email-poster` / `email-poster/event`). Maps all 22 Power Automate **Create event (V4)** fields plus optional `isOnlineMeeting` / `onlineMeetingProvider`. Unset fields are omitted; enums are lowercased and weekdays deduped. For the `create()` call in `SKILL.md`, section 4, it emits:
 
 ```json
 {

@@ -22,8 +22,7 @@
 
 ### `RetryConfig` (default)
 
-`{ codes: [408,425,429,500,502,503,504], maxAttempts: 3, baseDelayMs: 500, maxDelayMs: 8000 }`
-Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(attempt-1)))`.
+`{ codes: [408,425,429,500,502,503,504], maxAttempts: 3, baseDelayMs: 500, maxDelayMs: 8000 }` Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(attempt-1)))`.
 
 ### `UrlGuardConfig` (all optional; omitted = no guard)
 
@@ -34,8 +33,7 @@ Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(a
 
 ### `FieldMap` (all optional)
 
-`from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `body`, `bodyHtml`, `bodyText`, `type`, `attachments`, `headers`, `tagName`, `importance`, `sensitivity`.
-`body` is mutually exclusive with `bodyHtml`/`bodyText`.
+`from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `body`, `bodyHtml`, `bodyText`, `type`, `attachments`, `headers`, `tagName`, `importance`, `sensitivity`. `body` is mutually exclusive with `bodyHtml`/`bodyText`.
 
 ## `SendMailInput`
 
@@ -76,10 +74,7 @@ Backoff = full-jitter exponential: `random(0, min(maxDelayMs, baseDelayMs * 2^(a
 
 ## Calendar events: `EventPoster`
 
-`new EventPoster(config).create(input, opts?)` POSTs a calendar event to a webhook through
-the same pipeline as `EmailPoster.send()` — timeout, retry, abort, SSRF guard, hooks, logging,
-and the `EmailPosterError` / `ErrorCode` vocabulary above. Exported from `email-poster` and
-`email-poster/event`; its schemas and payload helpers are in `email-poster/pure` (see below).
+`new EventPoster(config).create(input, opts?)` POSTs a calendar event to a webhook through the same pipeline as `EmailPoster.send()` — timeout, retry, abort, SSRF guard, hooks, logging, and the `EmailPosterError` / `ErrorCode` vocabulary above. Exported from `email-poster` and `email-poster/event`; its schemas and payload helpers are in `email-poster/pure` (see below).
 
 ### `EventPosterConfig`
 
@@ -104,8 +99,7 @@ and the `EmailPosterError` / `ErrorCode` vocabulary above. Exported from `email-
 
 ### `CreateEventInput`
 
-Every Power Automate **Create event (V4)** parameter. Only `subject`, `start`, and `end` are
-required; unset fields are omitted from the payload.
+Every Power Automate **Create event (V4)** parameter. Only `subject`, `start`, and `end` are required; unset fields are omitted from the payload.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -131,43 +125,25 @@ required; unset fields are omitted from the payload.
 | `isOnlineMeeting` | `boolean` | Graph extension — needs a Graph branch in the Flow. |
 | `onlineMeetingProvider` | `'teamsForBusiness'\|'skypeForBusiness'\|'skypeForConsumer'` | Graph extension. |
 
-`create()` throws `EmailPosterError` with `VALIDATION_FAILED` — before any network call —
-when `start` / `end` are not ISO 8601 date-times, `end` is not after `start`, an all-day
-event spans less than 24 hours, an attendee is not a valid email, the attendee count exceeds
-`attendees.maxLength`, `recurrenceEnd` and `numberOfOccurrences` are both set (or either is
-set without a `recurrence`), `selectedDaysOfWeek` is used with a recurrence other than
-`weekly`, or an optional `limits` cap is exceeded.
+`create()` throws `EmailPosterError` with `VALIDATION_FAILED` — before any network call — when `start` / `end` are not ISO 8601 date-times, `end` is not after `start`, an all-day event spans less than 24 hours, an attendee is not a valid email, the attendee count exceeds `attendees.maxLength`, `recurrenceEnd` and `numberOfOccurrences` are both set (or either is set without a `recurrence`), `selectedDaysOfWeek` is used with a recurrence other than `weekly`, or an optional `limits` cap is exceeded.
 
 ### `CreateEventResult`
 
 `{ eventId: string, status: number, response: Response, requestId?: string, webLink?, iCalUId?, seriesMasterId?, onlineMeetingUrl?, start?, end? }`
 
-Parsed from the webhook's JSON response when `parseEventResponse` is true: `eventId` comes
-from `id` / `eventId` / `requestId` (synthesized as `<event-<hex>@webhook>` when absent);
-`webLink`, `iCalUId`, and `seriesMasterId` are read as-is; `onlineMeetingUrl` falls back to
-`onlineMeeting.joinUrl`; `start` / `end` come from `startWithTimeZone` / `endWithTimeZone`
-or a `{ dateTime }` object.
+Parsed from the webhook's JSON response when `parseEventResponse` is true: `eventId` comes from `id` / `eventId` / `requestId` (synthesized as `<event-<hex>@webhook>` when absent); `webLink`, `iCalUId`, and `seriesMasterId` are read as-is; `onlineMeetingUrl` falls back to `onlineMeeting.joinUrl`; `start` / `end` come from `startWithTimeZone` / `endWithTimeZone` or a `{ dateTime }` object.
 
 ### `EVENT_PRESETS`
 
-`none` (empty base) and `custom_event_example_full` — every key maps to itself
-(`calendarId` → `calendarId`, …, `onlineMeetingProvider` → `onlineMeetingProvider`). Resolve
-the effective map with `resolveEventFieldMap(config)`, export/import it with
-`exportEventInterface` / `importEventInterface`, and derive the trigger's JSON Schema with
-`exportEventPayloadSchema`.
+`none` (empty base) and `custom_event_example_full` — every key maps to itself (`calendarId` → `calendarId`, …, `onlineMeetingProvider` → `onlineMeetingProvider`). Resolve the effective map with `resolveEventFieldMap(config)`, export/import it with `exportEventInterface` / `importEventInterface`, and derive the trigger's JSON Schema with `exportEventPayloadSchema`.
 
 ### Env vars
 
-`EventPoster.fromEnv()` reads `EMAIL_POSTER_EVENT_` + `POST_URL`, `PRESET`, `CALENDAR_ID`,
-`TIME_ZONE`, `HEADERS` (JSON), `EXTRA` (JSON), `SUCCESS_CODES` (csv), `TIMEOUT_MS`,
-`PARSE_RESPONSE`, `LOG`, `RETRY_CODES`, `RETRY_MAX_ATTEMPTS`, `RETRY_BASE_DELAY_MS`,
-`RETRY_MAX_DELAY_MS`. Functions (hooks, `urlGuard.resolver`) are never loaded from env.
+`EventPoster.fromEnv()` reads `EMAIL_POSTER_EVENT_` + `POST_URL`, `PRESET`, `CALENDAR_ID`, `TIME_ZONE`, `HEADERS` (JSON), `EXTRA` (JSON), `SUCCESS_CODES` (csv), `TIMEOUT_MS`, `PARSE_RESPONSE`, `LOG`, `RETRY_CODES`, `RETRY_MAX_ATTEMPTS`, `RETRY_BASE_DELAY_MS`, `RETRY_MAX_DELAY_MS`. Functions (hooks, `urlGuard.resolver`) are never loaded from env.
 
 ### Power Automate webhook contract
 
-What a **When a HTTP request is received** flow must do so `email-poster` callers work
-unchanged. The click-by-click guide with every action expression is
-[`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md).
+What a **When a HTTP request is received** flow must do so `email-poster` callers work unchanged. The click-by-click guide with every action expression is [`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md).
 
 | Preset | Flow reads | Flow should respond |
 | --- | --- | --- |
@@ -175,31 +151,16 @@ unchanged. The click-by-click guide with every action expression is
 | `custom_send_email_example_full` | `to` / `cc` / `bcc` / `replyTo` (`replace(…, ',', ';')`), `html` or `text` → Body, `importance`, `sensitivity`, `attachments[]` → `Select` + `base64ToBinary()` → `{ Name, ContentBytes }` | `200 { ok, messageId }` — **Send an email (V2)** returns no id, so echo `workflow()?['run']?['name']` |
 | `custom_event_example_full` | every `Create event (V4)` field — `toLower` the enums, `equals(…, null)` for booleans and integers | `201 { ok, id, iCalUId, seriesMasterId, webLink, start, end }` from the action output |
 
-- **Auth:** set **Who can trigger the flow** to `Anyone`. The **HTTP POST URL** carries a
-  signature and is the only credential — treat it as a secret, and regenerate it if it leaks.
-  No `Authorization` header is needed unless a flow adds its own token check.
-- **Flow-side pitfalls:** never call `empty()` on a boolean or integer (use `equals(x, null)`);
-  switch array inputs (`Attachments`, `Categories`, `Selected days of week`) to entire-array
-  mode (the `T` icon) and `Body` to code view (`</>`) before inserting expressions; send an
-  offset in `start` / `end` with `timeZone: 'UTC'` rather than an IANA zone name.
-- **Schemas:** `npx email-poster event --print-schema` prints the Create event trigger
-  schema; `npx email-poster export-interface --config <cfg> --json-schema` prints one for any
-  email config.
+- **Auth:** set **Who can trigger the flow** to `Anyone`. The **HTTP POST URL** carries a signature and is the only credential — treat it as a secret, and regenerate it if it leaks. No `Authorization` header is needed unless a flow adds its own token check.
+- **Flow-side pitfalls:** never call `empty()` on a boolean or integer (use `equals(x, null)`); switch array inputs (`Attachments`, `Categories`, `Selected days of week`) to entire-array mode (the `T` icon) and `Body` to code view (`</>`) before inserting expressions; send an offset in `start` / `end` with `timeZone: 'UTC'` rather than an IANA zone name.
+- **Schemas:** `npx email-poster event --print-schema` prints the Create event trigger schema; `npx email-poster export-interface --config <cfg> --json-schema` prints one for any email config.
 
 ## Rate limiting (root export)
 
 Opt-in, framework-free. Two levels:
 
-- **Generic single-bucket limiters** — `slidingWindow({ windowMs, max })` and
-  `tokenBucket({ capacity, refillPerSec })`, both returning
-  `{ check(): void; tryTake(): boolean }`.
-- **`createEmailLimiter(opts?)` → `{ checkTarget(flow, email, now?), checkAccount(userId, now?), reset() }`** —
-  the transactional-email throttle: sliding-window counters per recipient address
-  (keyed by flow; default 1/min · `DEFAULT_EMAIL_DAILY_LIMIT`=10/day, warn when
-  daily count >5) and per sender account (aggregated across flows; default
-  `DEFAULT_ACCOUNT_PER_MINUTE`=6/min · `DEFAULT_ACCOUNT_DAILY_LIMIT`=24/day,
-  warn at ≥20). Every cap is overridable via
-  `{ targetPerMinute, targetPerDay, targetWarnAfter, accountPerMinute, accountPerDay, accountWarnAt }`.
+- **Generic single-bucket limiters** — `slidingWindow({ windowMs, max })` and `tokenBucket({ capacity, refillPerSec })`, both returning `{ check(): void; tryTake(): boolean }`.
+- **`createEmailLimiter(opts?)` → `{ checkTarget(flow, email, now?), checkAccount(userId, now?), reset() }`** — the transactional-email throttle: sliding-window counters per recipient address (keyed by flow; default 1/min · `DEFAULT_EMAIL_DAILY_LIMIT`=10/day, warn when daily count >5) and per sender account (aggregated across flows; default `DEFAULT_ACCOUNT_PER_MINUTE`=6/min · `DEFAULT_ACCOUNT_DAILY_LIMIT`=24/day, warn at ≥20). Every cap is overridable via `{ targetPerMinute, targetPerDay, targetWarnAfter, accountPerMinute, accountPerDay, accountWarnAt }`.
 
 ```ts
 import { createEmailLimiter, emailLimitErrorMessage } from 'email-poster'
@@ -210,16 +171,11 @@ if (!limit.allowed) throw createError({ statusCode: 429, statusMessage: emailLim
 if (limit.warning) return { ok: true, warning: limit.warning }
 ```
 
-`EmailLimitResult` = `{ allowed, reason?: 'minute'|'day', dailyCount, dailyLimit, scope: 'address'|'account', retryInSeconds?, warning? }` —
-pure data, so the HTTP error shape stays yours. In-memory, single-instance.
+`EmailLimitResult` = `{ allowed, reason?: 'minute'|'day', dailyCount, dailyLimit, scope: 'address'|'account', retryInSeconds?, warning? }` — pure data, so the HTTP error shape stays yours. In-memory, single-instance.
 
 ## Browser-safe subset: `email-poster/pure`
 
-The entire field-mapping / payload / interface layer for both mail and calendar events, with
-**zero `node:` imports** — no `fetch`, no transport, no `EmailPoster` / `EventPoster` classes.
-Safe to import from a browser bundle or edge worker, and the foundation `email-poster/vue` is
-built on. (`email-poster/event` is the Node-side event entry: `EventPoster` plus everything
-below.) Use it directly when you only need the schema helpers:
+The entire field-mapping / payload / interface layer for both mail and calendar events, with **zero `node:` imports** — no `fetch`, no transport, no `EmailPoster` / `EventPoster` classes. Safe to import from a browser bundle or edge worker, and the foundation `email-poster/vue` is built on. (`email-poster/event` is the Node-side event entry: `EventPoster` plus everything below.) Use it directly when you only need the schema helpers:
 
 ```ts
 import {
@@ -247,9 +203,7 @@ import {
 
 ## HTML email templates: `email-poster/template`
 
-Browser-safe rendering (no `node:` imports) for the email **body** — the HTML the recipient
-sees. These are *email body templates*, entirely separate from the **post-schema presets**
-(`PRESETS` in `email-poster/pure`), which describe the webhook JSON payload.
+Browser-safe rendering (no `node:` imports) for the email **body** — the HTML the recipient sees. These are *email body templates*, entirely separate from the **post-schema presets** (`PRESETS` in `email-poster/pure`), which describe the webhook JSON payload.
 
 ### `EmailTheme`
 
@@ -269,10 +223,8 @@ const theme: EmailTheme = {
 }
 ```
 
-- `safeColor(c)` — whitelists `#rgb` / `#rrggbb` / `#rrggbbaa` only; anything else (including
-  injection attempts) falls back to `DEFAULT_PRIMARY_COLOR` (`'#F7D447'`).
-- `readableForeground(hex)` — perceived-luminance contrast; returns `'#1c1917'` (dark ink) or
-  `'#fafafa'` (light ink). Used automatically on the CTA and the `welcome` badge.
+- `safeColor(c)` — whitelists `#rgb` / `#rrggbb` / `#rrggbbaa` only; anything else (including injection attempts) falls back to `DEFAULT_PRIMARY_COLOR` (`'#F7D447'`).
+- `readableForeground(hex)` — perceived-luminance contrast; returns `'#1c1917'` (dark ink) or `'#fafafa'` (light ink). Used automatically on the CTA and the `welcome` badge.
 
 ### Presets
 
@@ -285,8 +237,7 @@ const theme: EmailTheme = {
 | `alert` | `renderAlertEmail` | `level?` (`'success'\|'warning'\|'error'\|'info'`, default info), `title*`, `bodyHtml*`, `details?: string[]` (bulleted), `action…`, `preheader?` |
 | `plain` | `renderPlainEmail` | `bodyHtml*`, `preheader?` — no card/header/footer chrome |
 
-`action…` = `actionLabel?` + `actionUrl?`; the primary-color CTA renders only when **both**
-are set. `preheader` is the hidden inbox preview text.
+`action…` = `actionLabel?` + `actionUrl?`; the primary-color CTA renders only when **both** are set. `preheader` is the hidden inbox preview text.
 
 ```ts
 import { renderEmail, renderCodeEmail } from 'email-poster/template'
@@ -296,42 +247,25 @@ renderEmail('welcome', { badgeText: "New '26", bodyHtml: '<p>You are in!</p>',
 renderCodeEmail({ code: '123456', hintHtml: '<p>Expires in 10 minutes.</p>' }, theme)
 ```
 
-`renderEmail(name, content, theme?)` dispatches by name (per-name overloads → typed content;
-unknown name → `TypeError`). Also exported: each `renderX` directly, and `EMAIL_TEMPLATES` —
-`Record<'card'|'code'|'welcome'|'receipt'|'alert'|'plain', string>`.
+`renderEmail(name, content, theme?)` dispatches by name (per-name overloads → typed content; unknown name → `TypeError`). Also exported: each `renderX` directly, and `EMAIL_TEMPLATES` — `Record<'card'|'code'|'welcome'|'receipt'|'alert'|'plain', string>`.
 
-`alert` palettes (`ALERT_PALETTES`): success `#f0fdf4`/`#16a34a`, warning `#fffbeb`/`#d97706`,
-error `#fef2f2`/`#dc2626`, info `#eff6ff`/`#2563eb` (panel bg / accent border+heading).
+`alert` palettes (`ALERT_PALETTES`): success `#f0fdf4`/`#16a34a`, warning `#fffbeb`/`#d97706`, error `#fef2f2`/`#dc2626`, info `#eff6ff`/`#2563eb` (panel bg / accent border+heading).
 
 ### Legacy + custom templates
 
-- `renderEmailCard(c, opts?, template?)` — the original single-template helper, unchanged
-  (byte-identical output). `DEFAULT_TEMPLATE` is frozen for back-compat.
-- Every preset renderer takes a trailing `template` string — copy an exported `*_TEMPLATE`
-  (`CARD_TEMPLATE`, `CODE_TEMPLATE`, `WELCOME_TEMPLATE`, `RECEIPT_TEMPLATE`, `ALERT_TEMPLATE`,
-  `PLAIN_TEMPLATE`) and edit it.
-- `EMAIL_SHELL` is the shared full-document skeleton; `composeShellTemplate(fragment)` splices
-  a content fragment into its `{{CONTENT}}` slot; `shellVars(resolvedTheme)` returns the
-  theme-derived escaped/raw token maps (incl. `{{PRIMARY_COLOR}}`/`{{PRIMARY_INK}}` for
-  custom shells).
-- Shell tokens: `{{PREHEADER}}` `{{TITLE}}` `{{BRAND_TITLE}}` `{{BRAND_SUBTITLE}}`
-  `{{LOGO_BLOCK}}` `{{CONTENT}}` `{{FOOTER_HTML}}` `{{EXTRA_CSS}}`.
-- Primitives: `renderTemplate(tpl, escapedVars?, rawVars?)` (token replace; escaped values
-  pass through `escapeHtml`, raw insert verbatim, unmapped tokens stay) and `escapeHtml`.
+- `renderEmailCard(c, opts?, template?)` — the original single-template helper, unchanged (byte-identical output). `DEFAULT_TEMPLATE` is frozen for back-compat.
+- Every preset renderer takes a trailing `template` string — copy an exported `*_TEMPLATE` (`CARD_TEMPLATE`, `CODE_TEMPLATE`, `WELCOME_TEMPLATE`, `RECEIPT_TEMPLATE`, `ALERT_TEMPLATE`, `PLAIN_TEMPLATE`) and edit it.
+- `EMAIL_SHELL` is the shared full-document skeleton; `composeShellTemplate(fragment)` splices a content fragment into its `{{CONTENT}}` slot; `shellVars(resolvedTheme)` returns the theme-derived escaped/raw token maps (incl. `{{PRIMARY_COLOR}}`/`{{PRIMARY_INK}}` for custom shells).
+- Shell tokens: `{{PREHEADER}}` `{{TITLE}}` `{{BRAND_TITLE}}` `{{BRAND_SUBTITLE}}` `{{LOGO_BLOCK}}` `{{CONTENT}}` `{{FOOTER_HTML}}` `{{EXTRA_CSS}}`.
+- Primitives: `renderTemplate(tpl, escapedVars?, rawVars?)` (token replace; escaped values pass through `escapeHtml`, raw insert verbatim, unmapped tokens stay) and `escapeHtml`.
 
 ### Escaping & dark mode
 
-Escaped automatically: `title`, `brandTitle`, `brandSubtitle`, `badgeText`, `code`,
-`preheader`, receipt labels/values, `details[]`, `actionLabel`, and all URLs. Raw (trusted
-HTML you supply): `bodyHtml`, `leadHtml`, `hintHtml`, `noteHtml`, `footerHtml`, `extraCss`.
-Light by default, dark via `prefers-color-scheme` (`!important` class overrides, critical
-styles inline); clients without media-query support (Outlook desktop) show light.
+Escaped automatically: `title`, `brandTitle`, `brandSubtitle`, `badgeText`, `code`, `preheader`, receipt labels/values, `details[]`, `actionLabel`, and all URLs. Raw (trusted HTML you supply): `bodyHtml`, `leadHtml`, `hintHtml`, `noteHtml`, `footerHtml`, `extraCss`. Light by default, dark via `prefers-color-scheme` (`!important` class overrides, critical styles inline); clients without media-query support (Outlook desktop) show light.
 
 ## Visual editor: `email-poster/vue`
 
-A restyle-able editor for a `FieldMap` — a ready SFC plus a headless composable. Browser-safe
-(depends only on `vue` + `email-poster/pure`). Requires Vue ≥ 3.4 and
-`vite.optimizeDeps.exclude: ['email-poster']` (the SFC ships as source).
+A restyle-able editor for a `FieldMap` — a ready SFC plus a headless composable. Browser-safe (depends only on `vue` + `email-poster/pure`). Requires Vue ≥ 3.4 and `vite.optimizeDeps.exclude: ['email-poster']` (the SFC ships as source).
 
 ### `<MailInterfaceEditor>` SFC
 
@@ -354,20 +288,13 @@ A restyle-able editor for a `FieldMap` — a ready SFC plus a headless composabl
 | `schema-active` | `{ id, name }` | The active field map now matches a schema (`id`/`name`), or none (`null`). |
 | `schemas-change` | `{ schemas }` | The schema library changed (add/rename/delete/modify). |
 
-> `detected`/`imported` and `success` fire **together** on success — toast on one of them, not
-> both, or you'll get duplicate notifications.
+> `detected`/`imported` and `success` fire **together** on success — toast on one of them, not both, or you'll get duplicate notifications.
 
-Named slots (each receives scoped props bound to the composable handles): `#header`, `#presets`,
-`#schemas` (`{ schemas, activeId, editingId, draftName, select, add, startRename, commitRename, remove, disabled }`),
-`#help`, `#fields`, `#field` (per-row: `{ field, value, setField, disabled, inputId }`),
-`#group-label` (`{ title }`), `#preview` (`{ payload }`),
-`#detect` (`{ sampleText, runDetect, detectError, disabled }`),
-`#actions` (`{ exportDef, exportSchema, triggerImport, disabled }`).
+Named slots (each receives scoped props bound to the composable handles): `#header`, `#presets`, `#schemas` (`{ schemas, activeId, editingId, draftName, select, add, startRename, commitRename, remove, disabled }`), `#help`, `#fields`, `#field` (per-row: `{ field, value, setField, disabled, inputId }`), `#group-label` (`{ title }`), `#preview` (`{ payload }`), `#detect` (`{ sampleText, runDetect, detectError, disabled }`), `#actions` (`{ exportDef, exportSchema, triggerImport, disabled }`).
 
 ### `useMailInterfaceEditor(modelValue, options?)`
 
-Headless: all state + logic, no markup. `modelValue` is a `MaybeRefOrGetter<FieldMap>` (pass a
-ref/getter so it resyncs on external changes). Returns:
+Headless: all state + logic, no markup. `modelValue` is a `MaybeRefOrGetter<FieldMap>` (pass a ref/getter so it resyncs on external changes). Returns:
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -385,17 +312,11 @@ ref/getter so it resyncs on external changes). Returns:
 | `groups` / `presetButtons` | `GROUPS` / `PRESET_BUTTONS` | Field-group + preset-button taxonomies. |
 | `isDisabled` | `ComputedRef<boolean>` | Normalized disabled flag. |
 
-`options`: `{ disabled?: MaybeRefOrGetter<boolean>; dom?: { downloadJson } }` (`dom.downloadJson`
-overrides the download sink, e.g. for tests). `DetectOutcome` / `ImportOutcome` are
-`{ ok: true; count; fields } | { ok: false; error }`. Also exported: `GROUPS`, `PRESET_BUTTONS`,
-and types `FieldDef`, `MailInterfaceEditorOptions`, `MailInterfaceEditorResult`.
+`options`: `{ disabled?: MaybeRefOrGetter<boolean>; dom?: { downloadJson } }` (`dom.downloadJson` overrides the download sink, e.g. for tests). `DetectOutcome` / `ImportOutcome` are `{ ok: true; count; fields } | { ok: false; error }`. Also exported: `GROUPS`, `PRESET_BUTTONS`, and types `FieldDef`, `MailInterfaceEditorOptions`, `MailInterfaceEditorResult`.
 
 ### `useSchemaStore(options?)` — post-schemas library
 
-A managed collection of named field maps with CRUD + persistence. The engine behind the SFC's
-schema manager; usable headless. `PostSchema = { id, name, fields: FieldMap }`. These are **post
-schemas** (the webhook *payload structure*), not email body templates — the HTML/text rendering
-lives in `email-poster/template`.
+A managed collection of named field maps with CRUD + persistence. The engine behind the SFC's schema manager; usable headless. `PostSchema = { id, name, fields: FieldMap }`. These are **post schemas** (the webhook *payload structure*), not email body templates — the HTML/text rendering lives in `email-poster/template`.
 
 | Option | Default | Notes |
 | --- | --- | --- |
@@ -404,23 +325,11 @@ lives in `email-poster/template`.
 | `defaults` | *(none)* | Seed used **only** when storage has never been written. Opt-in — pass `DEFAULT_SCHEMAS` to use the built-ins, or your own. The package never auto-injects. |
 | `initialActiveId` | first schema | Resolved against the loaded list (stale ids fall back to the first). |
 
-Returns `{ schemas, activeId, activeSchema, activeFields, hasSchemas, selectSchema,
-addSchema, renameSchema, deleteSchema, updateSchemaFields, setActiveFields,
-duplicateSchema, resetToDefaults }`. An explicit empty stored array means "cleared" (not
-re-seeded); `undefined` means "never stored" (seed from `defaults`). Also exports `DEFAULT_SCHEMAS`
-(the five built-in schemas: `SMToGo` / `Resend-like` / `CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) and types
-`PostSchema`, `SchemaStorage`, `UseSchemaStoreOptions`, `UseSchemaStoreResult`.
+Returns `{ schemas, activeId, activeSchema, activeFields, hasSchemas, selectSchema, addSchema, renameSchema, deleteSchema, updateSchemaFields, setActiveFields, duplicateSchema, resetToDefaults }`. An explicit empty stored array means "cleared" (not re-seeded); `undefined` means "never stored" (seed from `defaults`). Also exports `DEFAULT_SCHEMAS` (the five built-in schemas: `SMToGo` / `Resend-like` / `CustomSendEmailExampleSimple` / `CustomSendEmailExampleFull` / `Blank`) and types `PostSchema`, `SchemaStorage`, `UseSchemaStoreOptions`, `UseSchemaStoreResult`.
 
 ### `useSchemaEditorBinding(modelValue, onUpdateModelValue, options?)` — editor ↔ store
 
-Wires `useMailInterfaceEditor` to a `useSchemaStore`: powers switch / add / rename / delete, with
-edits to the active schema written back automatically (modify), and a load-vs-edit guard so
-loading a schema never clobbers the one being left. The active-schema highlight is derived
-from `modelValue`, so it stays correct after an external resync (e.g. discard). `v-model`
-semantics are unchanged: `onUpdateModelValue(fm)` fires only on genuine user edits. Returns
-`{ editor, store, schemas, activeSchemaId, editingId, draftName, selectSchema, addSchema,
-startRename, commitRename, removeSchema }`. `options`: `{ defaultSchemas?, storageKey?,
-schemaStore?, disabled? }`.
+Wires `useMailInterfaceEditor` to a `useSchemaStore`: powers switch / add / rename / delete, with edits to the active schema written back automatically (modify), and a load-vs-edit guard so loading a schema never clobbers the one being left. The active-schema highlight is derived from `modelValue`, so it stays correct after an external resync (e.g. discard). `v-model` semantics are unchanged: `onUpdateModelValue(fm)` fires only on genuine user edits. Returns `{ editor, store, schemas, activeSchemaId, editingId, draftName, selectSchema, addSchema, startRename, commitRename, removeSchema }`. `options`: `{ defaultSchemas?, storageKey?, schemaStore?, disabled? }`.
 
 ### `--ep-*` theme variables
 
