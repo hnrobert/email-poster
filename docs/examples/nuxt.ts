@@ -5,6 +5,7 @@
  *   runtimeConfig: { emailPoster: { postUrl, preset, fromAddress } }
  */
 // server/api/send-mail.post.ts
+import { defineEventHandler, readBody } from 'h3'
 import { useEmailPoster } from 'email-poster/adapters/nuxt'
 import { z } from 'zod'
 

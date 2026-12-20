@@ -8,8 +8,6 @@
     "types": [],
     "strict": true,
     "noUncheckedIndexedAccess": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
     "isolatedModules": true,
     "jsx": "preserve",
     "noEmit": true,

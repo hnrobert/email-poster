@@ -5,6 +5,8 @@ import {
   EmailPosterService,
   emailPosterProviders,
   EMAIL_POSTER_CONFIG,
+  type FactoryProviderEntry,
+  type ValueProviderEntry,
 } from '../../adapters/nestjs'
 import {
   useEmailPoster,
@@ -107,11 +109,13 @@ describe('nestjs adapter', () => {
       preset: 'smtogo',
     })
     expect(providers).toHaveLength(2)
-    expect(providers[0]!.provide).toBe(EMAIL_POSTER_CONFIG)
-    expect(providers[0]!.useValue).toMatchObject({ postUrl: 'https://x.com' })
-    expect(providers[1]!.provide).toBe(EmailPosterService)
-    expect(typeof providers[1]!.useFactory).toBe('function')
-    expect(providers[1]!.inject).toEqual([EMAIL_POSTER_CONFIG])
+    const config = providers[0] as ValueProviderEntry
+    const service = providers[1] as FactoryProviderEntry
+    expect(config.provide).toBe(EMAIL_POSTER_CONFIG)
+    expect(config.useValue).toMatchObject({ postUrl: 'https://x.com' })
+    expect(service.provide).toBe(EmailPosterService)
+    expect(typeof service.useFactory).toBe('function')
+    expect(service.inject).toEqual([EMAIL_POSTER_CONFIG])
   })
 
   it('service.send delegates to a poster', async () => {

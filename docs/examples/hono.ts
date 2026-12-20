@@ -2,9 +2,9 @@
  * Hono — expose a POST /mail route that sends via email-poster.
  */
 import { Hono } from 'hono'
-import { EmailPoster, createMailRoute } from 'email-poster/adapters/hono'
+import { createMailRoute, emailPoster } from 'email-poster/adapters/hono'
 
-const poster = new EmailPoster({
+const poster = emailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,
   preset: 'smtogo',
   fromAddress: 'noreply@example.com',

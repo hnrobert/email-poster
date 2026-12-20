@@ -3,7 +3,6 @@
  */
 import { Inject, Injectable, Module } from '@nestjs/common'
 import {
-  EMAIL_POSTER_CONFIG,
   EmailPosterService,
   emailPosterProviders,
 } from 'email-poster/adapters/nestjs'

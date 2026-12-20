@@ -30,13 +30,27 @@ export class EmailPosterService {
   validate = (input: SendMailInput): void => this.poster.validate(input)
 }
 
-/** A plain Nest `Provider` entry shape (typed loosely to avoid a @nestjs/common dep). */
-export interface ProviderEntry {
-  provide: string | symbol | object
-  useValue?: unknown
-  useFactory?: (...args: any[]) => unknown
+/** What a Nest provider is registered under (class, string, or symbol). */
+type ProviderToken = string | symbol | (abstract new (...args: any[]) => any)
+
+/** A constant provider: `{ provide, useValue }`. */
+export interface ValueProviderEntry {
+  provide: ProviderToken
+  useValue: unknown
+}
+
+/** A factory provider: `{ provide, useFactory, inject? }`. */
+export interface FactoryProviderEntry {
+  provide: ProviderToken
+  useFactory: (...args: any[]) => unknown
   inject?: any[]
 }
+
+/**
+ * A plain Nest `Provider` entry (typed loosely to avoid a @nestjs/common dep, but shaped so
+ * it still assigns to Nest's own `Provider[]`).
+ */
+export type ProviderEntry = ValueProviderEntry | FactoryProviderEntry
 
 /** Build the Nest provider entries (config token + service via factory). */
 export function emailPosterProviders(config: EmailPosterConfigInput): ProviderEntry[] {
