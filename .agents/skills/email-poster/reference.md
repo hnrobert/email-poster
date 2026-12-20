@@ -175,9 +175,9 @@ unchanged. The click-by-click guide with every action expression is
 | `custom_send_email_example_full` | `to` / `cc` / `bcc` / `replyTo` (`replace(…, ',', ';')`), `html` or `text` → Body, `importance`, `sensitivity`, `attachments[]` → `Select` + `base64ToBinary()` → `{ Name, ContentBytes }` | `200 { ok, messageId }` — **Send an email (V2)** returns no id, so echo `workflow()?['run']?['name']` |
 | `custom_event_example_full` | every `Create event (V4)` field — `toLower` the enums, `equals(…, null)` for booleans and integers | `201 { ok, id, iCalUId, seriesMasterId, webLink, start, end }` from the action output |
 
-- **Auth:** set **Who can trigger the flow** to `Anyone`, then guard the flow with a
-  `Condition` on `triggerOutputs()?['headers']?['Authorization']` that responds `401` unless
-  it equals the caller's `Bearer` token.
+- **Auth:** set **Who can trigger the flow** to `Anyone`. The **HTTP POST URL** carries a
+  signature and is the only credential — treat it as a secret, and regenerate it if it leaks.
+  No `Authorization` header is needed unless a flow adds its own token check.
 - **Flow-side pitfalls:** never call `empty()` on a boolean or integer (use `equals(x, null)`);
   switch array inputs (`Attachments`, `Categories`, `Selected days of week`) to entire-array
   mode (the `T` icon) and `Body` to code view (`</>`) before inserting expressions; send an

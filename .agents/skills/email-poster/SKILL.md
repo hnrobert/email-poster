@@ -116,16 +116,18 @@ with `VALIDATION_FAILED`. Full field reference: `reference.md`, "Calendar events
 
 ## 5. Power Automate webhooks
 
-To POST into a Power Automate flow, point `postUrl` at the flow's **HTTP POST URL** and send
-the shared secret in `headers` (`Authorization: Bearer …`). Flow-side rules the caller relies on:
+To POST into a Power Automate flow, point `postUrl` at the flow's **HTTP POST URL** — the URL
+itself is signed and is the only credential needed, so no `Authorization` header is required.
+Flow-side rules the caller relies on:
 
 - Recipients and attendees arrive `;`-separated when `recipients.serialize` / `attendees.serialize` is `'semicolon'` (the default for events); a flow that applies `replace(…, ',', ';')` accepts either.
 - For `custom_send_email_example_full`, attachments are `{ filename, content }` with base64 `content` — the flow must wrap them with `base64ToBinary()` into `{ Name, ContentBytes }` before **Send an email (V2)**.
 - **Send an email (V2)** returns no message id, so have the flow respond `200 { ok, messageId }` (echo `workflow()?['run']?['name']`). **Create event (V4)** returns the event — respond `201 { ok, id, webLink, … }`.
 - Generate the trigger's Request Body JSON Schema with the CLI instead of hand-writing it: `npx email-poster event --print-schema`, or `npx email-poster export-interface --config <cfg> --json-schema` for any email config.
 
-The step-by-step Flow guide (trigger setup, auth guard, every action expression, Teams
-online-meeting branch, troubleshooting) is
+The step-by-step Flow guide (trigger setup, every action expression, Teams
+online-meeting branch, troubleshooting) and importable packages for both email flows and the
+event flow are
 [`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md)
 in the repository; the webhook contract is summarized in `reference.md`.
 
