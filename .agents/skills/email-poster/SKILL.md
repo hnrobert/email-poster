@@ -63,7 +63,6 @@ const mail = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,     // the webhook
   preset: 'smtogo',                            // or 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
   fromAddress: 'noreply@example.com',          // default From
-  headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` }, // auth
 })
 
 const res = await mail.send({ to: 'a@b.c', subject: 'Hi', body: '<b>Hello</b>' })
@@ -95,7 +94,6 @@ const calendar = new EventPoster({
   postUrl: process.env.EVENT_WEBHOOK_URL!,
   preset: 'custom_event_example_full', // default
   timeZone: 'UTC',                      // default; input.timeZone overrides
-  headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
 })
 
 const res = await calendar.create({
@@ -125,11 +123,10 @@ Flow-side rules the caller relies on:
 - **Send an email (V2)** returns no message id, so have the flow respond `200 { ok, messageId }` (echo `workflow()?['run']?['name']`). **Create event (V4)** returns the event — respond `201 { ok, id, webLink, … }`.
 - Generate the trigger's Request Body JSON Schema with the CLI instead of hand-writing it: `npx email-poster event --print-schema`, or `npx email-poster export-interface --config <cfg> --json-schema` for any email config.
 
-The step-by-step Flow guide (trigger setup, every action expression, Teams
-online-meeting branch, troubleshooting) and importable packages for both email flows and the
-event flow are
-[`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md)
-in the repository; the webhook contract is summarized in `reference.md`.
+The step-by-step Flow guide (trigger setup, every action expression, Teams online-meeting
+branch, troubleshooting) and importable packages for both email flows and the event flow are in
+[`docs/power-automate.md`](https://github.com/hnrobert/email-poster/blob/main/docs/power-automate.md);
+the webhook contract is summarized in `reference.md`.
 
 ## 6. Wiring into frameworks
 

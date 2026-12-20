@@ -1,9 +1,6 @@
 {
   "postUrl": "https://prod-00.westus.logic.azure.com:443/workflows/xxx/triggers/manual/paths/invoke",
   "preset": "custom_send_email_example_simple",
-  "headers": {
-    "Authorization": "Bearer replace-me"
-  },
   "timeoutMs": 15000,
   "retry": {
     "codes": [

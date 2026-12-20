@@ -36,7 +36,6 @@ const mail = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,   // your webhook
   preset: 'smtogo',                          // or 'generic' | 'custom_send_email_example_simple' | 'custom_send_email_example_full'
   fromAddress: 'noreply@example.com',
-  headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
 })
 
 const res = await mail.send({ to: 'a@b.c', subject: 'Hi', body: '<b>Hello</b>' })
@@ -247,7 +246,6 @@ const calendar = new EventPoster({
   postUrl: process.env.EVENT_WEBHOOK_URL!,
   preset: 'custom_event_example_full', // default
   timeZone: 'UTC',
-  headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
 })
 
 const res = await calendar.create({
@@ -534,7 +532,7 @@ Full return shapes, the SFC's props/emits/slots, and the complete `--ep-*` varia
 ```bash
 # send — validate + assemble + POST an email (drop --dry-run to actually send):
 npx email-poster send --dry-run --json --preset custom_send_email_example_simple --url https://x.com \
-  --to a@b.c --subject Hi --body Hello --header "Authorization: Bearer tok"
+  --to a@b.c --subject Hi --body Hello
 npx email-poster send --dry-run --preset custom_send_email_example_full --serialize semicolon \
   --url https://x.com --to a@b.c --to b@b.c --cc c@b.c --subject Hi --body "<b>Hi</b>" \
   --importance High --attach report.pdf=./report.pdf

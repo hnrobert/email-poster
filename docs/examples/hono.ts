@@ -8,7 +8,6 @@ const poster = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,
   preset: 'smtogo',
   fromAddress: 'noreply@example.com',
-  headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
 })
 
 const app = new Hono()

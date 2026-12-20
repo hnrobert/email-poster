@@ -6,9 +6,6 @@
     "serialize": "semicolon",
     "maxLength": 500
   },
-  "headers": {
-    "Authorization": "Bearer replace-me"
-  },
   "timeoutMs": 15000,
   "retry": {
     "codes": [429, 500, 502, 503, 504],

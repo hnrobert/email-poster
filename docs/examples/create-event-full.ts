@@ -10,7 +10,6 @@ async function main(): Promise<void> {
     postUrl: process.env.EVENT_WEBHOOK_URL ?? 'https://httpbin.org/post',
     preset: 'custom_event_example_full',
     timeZone: 'UTC',
-    headers: { Authorization: 'Bearer ' + (process.env.EVENT_TOKEN ?? 'token') },
   })
 
   const res = await calendar.create({

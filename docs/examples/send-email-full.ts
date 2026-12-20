@@ -10,7 +10,6 @@ async function main(): Promise<void> {
     preset: 'custom_send_email_example_full',
     fromAddress: 'noreply@example.com',
     recipients: { serialize: 'semicolon' },
-    headers: { Authorization: 'Bearer ' + (process.env.MAIL_TOKEN ?? 'token') },
   })
 
   const res = await mail.send({

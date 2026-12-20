@@ -14,7 +14,7 @@ Requires Node >= 18 (uses global `fetch`). Peer dependency: none (runtime dep is
 ```bash
 # Preview the resolved field map + payload without sending:
 npx email-poster send --dry-run --preset custom_send_email_example_simple --url https://x.com \
-  --to a@b.c --subject Hi --body Hello --header "Authorization: Bearer tok"
+  --to a@b.c --subject Hi --body Hello
 
 # Full Power Automate Send Email V2 shape:
 npx email-poster send --dry-run --preset custom_send_email_example_full --serialize semicolon \
@@ -75,7 +75,6 @@ export default defineNuxtConfig({
       postUrl: process.env.MAIL_WEBHOOK_URL,
       preset: 'smtogo',
       fromAddress: 'noreply@example.com',
-      headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
     },
   },
 })
@@ -98,7 +97,6 @@ import { EmailPosterService, emailPosterProviders } from 'email-poster/adapters/
 const providers = emailPosterProviders({
   postUrl: process.env.MAIL_WEBHOOK_URL!,
   preset: 'custom_send_email_example_simple',
-  headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
 })
 
 @Module({ providers: [...providers, MailService], exports: [EmailPosterService] })
@@ -122,7 +120,6 @@ import { EmailPoster, createMailRoute } from 'email-poster/adapters/hono'
 const poster = new EmailPoster({
   postUrl: process.env.MAIL_WEBHOOK_URL!,
   preset: 'smtogo',
-  headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
 })
 const app = new Hono()
 app.post('/mail', createMailRoute(poster))
@@ -142,7 +139,6 @@ const calendar = new EventPoster({
   postUrl: process.env.EVENT_WEBHOOK_URL!,
   preset: 'custom_event_example_full', // default
   timeZone: 'UTC',
-  headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
 })
 
 const res = await calendar.create({

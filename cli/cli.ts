@@ -206,7 +206,7 @@ CONFIG PRECEDENCE
 
 EXAMPLES
   email-poster send --preset custom_send_email_example_simple --url https://x.com \\
-    --to a@b.c --subject Hi --body "Hello" --header "Authorization: Bearer tok"
+    --to a@b.c --subject Hi --body "Hello"
   email-poster send --preset custom_send_email_example_full --serialize semicolon --url https://x.com \\
     --to a@b.c --to b@b.c --cc c@b.c --subject Hi --body "<b>Hi</b>" --attach doc.pdf=./doc.pdf
   email-poster event --preset custom_event_example_full --url https://x.com \\

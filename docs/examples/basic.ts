@@ -9,7 +9,6 @@ async function main(): Promise<void> {
     postUrl: process.env.MAIL_WEBHOOK_URL ?? 'https://httpbin.org/post',
     preset: 'smtogo',
     fromAddress: 'noreply@example.com',
-    headers: { Authorization: 'Bearer ' + (process.env.MAIL_TOKEN ?? 'token') },
   })
 
   const res = await mail.send({

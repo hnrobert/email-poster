@@ -2,7 +2,7 @@
  * Nuxt 3 — read mail config from runtimeConfig, cache by postUrl.
  *
  * nuxt.config.ts:
- *   runtimeConfig: { emailPoster: { postUrl, preset, fromAddress, headers: { Authorization } } }
+ *   runtimeConfig: { emailPoster: { postUrl, preset, fromAddress } }
  */
 // server/api/send-mail.post.ts
 import { useEmailPoster } from 'email-poster/adapters/nuxt'

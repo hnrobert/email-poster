@@ -36,7 +36,6 @@ function formatZodError(issues: ZodIssueLike[]): string {
  *   const mail = new EmailPoster({
  *     postUrl: process.env.MAIL_WEBHOOK_URL!,
  *     preset: 'smtogo',
- *     headers: { Authorization: `Bearer ${process.env.MAIL_TOKEN}` },
  *   })
  *   await mail.send({ to: 'a@b.c', subject: 'Hi', body: '<b>Hi</b>' })
  */

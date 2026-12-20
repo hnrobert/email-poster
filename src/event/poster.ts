@@ -39,7 +39,6 @@ function formatZodError(issues: ZodIssueLike[]): string {
  *   const cal = new EventPoster({
  *     postUrl: process.env.EVENT_WEBHOOK_URL!,
  *     preset: 'custom_event_example_full',
- *     headers: { Authorization: `Bearer ${process.env.EVENT_TOKEN}` },
  *   })
  *   const res = await cal.create({
  *     subject: 'Architecture review',
