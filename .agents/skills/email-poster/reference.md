@@ -14,7 +14,7 @@
 | `timeoutMs` | `number` | `15000` | Per-attempt timeout. |
 | `retry` | `RetryConfig` | see below | Exponential backoff retry. |
 | `urlGuard` | `UrlGuardConfig` | — | Opt-in SSRF guard (off by default). |
-| `recipients` | `{ serialize: 'comma'\|'semicolon'\|'array', maxLength }` | `{ comma, 50 }` | Multi-recipient serialization + cap. |
+| `recipients` | `{ serialize: 'comma'\|'semicolon'\|'array', maxLength? }` | `{ comma }` | Multi-recipient serialization. `maxLength` is opt-in — unset (the default) means no cap. |
 | `limits` | `{ maxLenRecipientEmail?, maxLenSubject?, maxLenBody? }` | all unset | Opt-in input length caps; **unset = unlimited** (default). HTML emails with inlined images run to hundreds of KB. |
 | `hooks` | `{ beforeSend?, afterSend?, onError? }` | — | Instance-only (never loaded from env). |
 | `parseMessageId` | `boolean` | `true` | Parse `id`/`messageId` from response JSON. |
@@ -91,7 +91,7 @@
 | `timeoutMs` | `number` | `15000` | Per-attempt timeout. |
 | `retry` | `RetryConfig` | see above | Same shape as `EmailPosterConfig.retry`. |
 | `urlGuard` | `UrlGuardConfig` | — | Opt-in SSRF guard (off by default). |
-| `attendees` | `{ serialize: 'semicolon'\|'comma'\|'array', maxLength }` | `{ semicolon, 500 }` | Attendee serialization + cap. |
+| `attendees` | `{ serialize: 'semicolon'\|'comma'\|'array', maxLength? }` | `{ semicolon }` | Attendee serialization. `maxLength` is opt-in — unset (the default) means no cap. |
 | `limits` | `{ maxLenSubject?, maxLenBody?, maxLenLocation? }` | all unset | Opt-in caps; **unset = unlimited**. |
 | `hooks` | `{ beforeSend?, afterSend?, onError? }` | — | Same contract as the `EmailPoster` hooks. |
 | `parseEventResponse` | `boolean` | `true` | Parse `id` / `webLink` / … from the response JSON. |
@@ -125,7 +125,7 @@ Every Power Automate **Create event (V4)** parameter. Only `subject`, `start`, a
 | `isOnlineMeeting` | `boolean` | Graph extension — needs a Graph branch in the Flow. |
 | `onlineMeetingProvider` | `'teamsForBusiness'\|'skypeForBusiness'\|'skypeForConsumer'` | Graph extension. |
 
-`create()` throws `EmailPosterError` with `VALIDATION_FAILED` — before any network call — when `start` / `end` are not ISO 8601 date-times, `end` is not after `start`, an all-day event spans less than 24 hours, an attendee is not a valid email, the attendee count exceeds `attendees.maxLength`, `recurrenceEnd` and `numberOfOccurrences` are both set (or either is set without a `recurrence`), `selectedDaysOfWeek` is used with a recurrence other than `weekly`, or an optional `limits` cap is exceeded.
+`create()` throws `EmailPosterError` with `VALIDATION_FAILED` — before any network call — when `start` / `end` are not ISO 8601 date-times, `end` is not after `start`, an all-day event spans less than 24 hours, an attendee is not a valid email, — only when `attendees.maxLength` is set — the attendee count exceeds it, `recurrenceEnd` and `numberOfOccurrences` are both set (or either is set without a `recurrence`), `selectedDaysOfWeek` is used with a recurrence other than `weekly`, or an optional `limits` cap is exceeded.
 
 ### `CreateEventResult`
 

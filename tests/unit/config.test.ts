@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { EmailPosterConfigSchema, PRESETS, PRESET_ALIASES, resolveFieldMap } from '../../src/config'
+import { validateInput } from '../../src/validate'
 
 describe('EmailPosterConfigSchema', () => {
   it('applies defaults', () => {
@@ -8,7 +9,7 @@ describe('EmailPosterConfigSchema', () => {
     expect(c.retry.maxAttempts).toBe(3)
     expect(c.retry.codes).toContain(503)
     expect(c.recipients.serialize).toBe('comma')
-    expect(c.recipients.maxLength).toBe(50)
+    expect(c.recipients.maxLength).toBeUndefined()
     expect(c.parseMessageId).toBe(true)
     expect(c.headers).toEqual({})
   })
@@ -64,5 +65,20 @@ describe('resolveFieldMap', () => {
     expect(() =>
       EmailPosterConfigSchema.parse({ postUrl: 'https://x.com', preset: 'not_a_preset' }),
     ).toThrow()
+  })
+})
+
+describe("no default caps", () => {
+  it("accepts any number of recipients unless maxLength is set", () => {
+    const c = EmailPosterConfigSchema.parse({ postUrl: "https://x.com" })
+    const many = Array.from({ length: 500 }, (_, i) => `user${i}@example.com`)
+    expect(() => validateInput({ to: many, subject: "s", body: "b" }, c)).not.toThrow()
+    const capped = EmailPosterConfigSchema.parse({
+      postUrl: "https://x.com",
+      recipients: { maxLength: 2 },
+    })
+    expect(() => validateInput({ to: many, subject: "s", body: "b" }, capped)).toThrow(
+      expect.objectContaining({ detail: expect.stringContaining("too many recipients") }),
+    )
   })
 })

@@ -17,8 +17,9 @@ export function validateInput(input: SendMailInput, config: EmailPosterConfig): 
   const all = [...to, ...cc, ...bcc]
 
   if (to.length === 0) errors.push('at least one recipient (to) is required')
-  if (all.length > config.recipients.maxLength) {
-    errors.push(`too many recipients (${all.length} > max ${config.recipients.maxLength})`)
+  const maxRecipients = config.recipients.maxLength
+  if (maxRecipients !== undefined && all.length > maxRecipients) {
+    errors.push(`too many recipients (${all.length} > max ${maxRecipients})`)
   }
   for (const addr of [...all, ...replyTo]) {
     if (!EMAIL_RE.test(addr)) errors.push(`invalid recipient email: ${addr}`)

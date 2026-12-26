@@ -107,8 +107,8 @@ export const EventPosterConfigSchema = z.object({
     .object({
       /** How multi-attendee fields are serialized (default `'semicolon'` for Outlook/V4). */
       serialize: z.enum(['semicolon', 'comma', 'array']).default('semicolon'),
-      /** Max total attendees across required/optional/resource. */
-      maxLength: z.number().int().min(1).default(500),
+      /** Max total attendees across required/optional/resource. Opt-in — unset (the default) means unlimited. */
+      maxLength: z.number().int().min(1).optional(),
     })
     .default({}),
   limits: z

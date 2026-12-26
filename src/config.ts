@@ -132,8 +132,8 @@ export const EmailPosterConfigSchema = z.object({
     .object({
       /** How multi-recipient fields are serialized into the payload. */
       serialize: z.enum(['comma', 'semicolon', 'array']).default('comma'),
-      /** Max total recipients across to/cc/bcc. */
-      maxLength: z.number().int().min(1).default(50),
+      /** Max total recipients across to/cc/bcc. Opt-in — unset (the default) means unlimited. */
+      maxLength: z.number().int().min(1).optional(),
     })
     .default({}),
   limits: z

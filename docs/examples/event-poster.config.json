@@ -3,8 +3,7 @@
   "preset": "email_poster_create_event_full",
   "timeZone": "UTC",
   "attendees": {
-    "serialize": "semicolon",
-    "maxLength": 500
+    "serialize": "semicolon"
   },
   "timeoutMs": 15000,
   "retry": {

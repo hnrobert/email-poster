@@ -34,7 +34,7 @@ describe('EventPosterConfigSchema & EVENT_PRESETS', () => {
     const cfg = makeConfig()
     expect(cfg.timeZone).toBe('UTC')
     expect(cfg.attendees.serialize).toBe('semicolon')
-    expect(cfg.attendees.maxLength).toBe(500)
+    expect(cfg.attendees.maxLength).toBeUndefined()
     expect(cfg.parseEventResponse).toBe(true)
     expect(resolveEventFieldMap(cfg)).toEqual(EVENT_PRESETS.email_poster_create_event_full)
   })
@@ -48,6 +48,17 @@ describe('EventPosterConfigSchema & EVENT_PRESETS', () => {
     expect(fm.numberOfOccurrences).toBe('count')
     expect(fm.subject).toBe('title')
     expect(fm.start).toBe('start')
+  })
+
+  it('accepts any number of attendees unless maxLength is set', () => {
+    const many = Array.from({ length: 1000 }, (_, i) => `user${i}@example.com`)
+    expect(() => validateEventInput(makeInput({ requiredAttendees: many }), makeConfig())).not.toThrow()
+    expect(() =>
+      validateEventInput(
+        makeInput({ requiredAttendees: many }),
+        makeConfig({ attendees: { serialize: 'semicolon', maxLength: 2 } }),
+      ),
+    ).toThrow(expect.objectContaining({ detail: expect.stringContaining('too many attendees') }))
   })
 
   it('normalizes the deprecated event preset alias', () => {

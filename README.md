@@ -89,8 +89,7 @@ new EmailPoster({
     maxAttempts: 3, baseDelayMs: 500, maxDelayMs: 8_000, // full-jitter exponential
   },
   urlGuard: { httpsOnly: true, blockPrivateNetworks: true, allowHosts: ['*.example.com'] },
-  recipients: { serialize: 'comma', maxLength: 50 },   // 'comma' | 'semicolon' | 'array'
-  limits: { maxLenRecipientEmail: 320, maxLenSubject: 200, maxLenBody: 50_000 }, // ALL OPTIONAL — unset = unlimited (the default)
+  recipients: { serialize: 'comma' },   // 'comma' | 'semicolon' | 'array'; no recipient cap unless you set `maxLength`
   hooks: { beforeSend, afterSend, onError },
   parseMessageId: true,          // parse id/messageId from response JSON
   log: true,                     // one terminal line per send (success/failure); false to silence
@@ -101,7 +100,7 @@ new EmailPoster({
 
 ## Size limits & send logging
 
-**Length caps are opt-in.** By default the library applies **no** size limits — HTML bodies with inlined base64 images routinely run to hundreds of KB. Set `limits` only when your downstream webhook wants them enforced:
+**Nothing is capped by default.** The library imposes **no** limits on its own — not on body size (HTML with inlined base64 images routinely runs to hundreds of KB), attachment count or size, recipient or attendee count, or sending frequency. Length caps (`limits`), recipient and attendee caps (`maxLength`) and rate limiting are all opt-in: they only take effect when you set them. Set `limits` when your downstream webhook wants them enforced:
 
 ```ts
 new EmailPoster({ postUrl, limits: { maxLenSubject: 200, maxLenBody: 50_000 } })
@@ -235,7 +234,7 @@ console.log(res.eventId, res.webLink)
 
 - `start` / `end` are not ISO 8601 date-times, or `end` is not after `start`.
 - `isAllDay: true` spans less than 24 hours (a `Create event (V4)` requirement).
-- An attendee is not a valid email address, or the attendee count exceeds `attendees.maxLength`.
+- An attendee is not a valid email address, or — only if you set `attendees.maxLength` — the attendee count exceeds it.
 - `recurrenceEnd` and `numberOfOccurrences` are both set, either is set without a `recurrence`, or `selectedDaysOfWeek` is used with a recurrence other than `weekly`.
 - An optional `limits` cap is exceeded.
 

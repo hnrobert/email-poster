@@ -44,8 +44,9 @@ export function validateEventInput(input: CreateEventInput, config: EventPosterC
   const resource = normalizeAttendees(input.resourceAttendees)
   const allAttendees = [...required, ...optional, ...resource]
 
-  if (allAttendees.length > config.attendees.maxLength) {
-    errors.push(`too many attendees (${allAttendees.length} > max ${config.attendees.maxLength})`)
+  const maxAttendees = config.attendees.maxLength
+  if (maxAttendees !== undefined && allAttendees.length > maxAttendees) {
+    errors.push(`too many attendees (${allAttendees.length} > max ${maxAttendees})`)
   }
   for (const addr of allAttendees) {
     if (!EMAIL_RE.test(addr)) errors.push(`invalid attendee email: ${addr}`)
