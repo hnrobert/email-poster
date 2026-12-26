@@ -1,6 +1,6 @@
 {
   "name": "email-poster",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "Schema-driven email and calendar events over HTTP POST webhooks (SMToGo / Resend-like / Power Automate / custom JSON gateways).",
   "keywords": [
     "email",
